@@ -1,7 +1,7 @@
 {
   "version": 1,
   "nextSequence": 3,
-  "updatedAt": "2026-12-26T01:54:05+05:30",
+  "updatedAt": "2026-12-26T01:54:12+05:30",
   "clients": [
     {
       "id": "GM-002",
@@ -58,7 +58,7 @@
     {
       "id": "bc_8876abf3",
       "createdAt": "2026-12-26T01:54:05+05:30",
-      "updatedAt": "2026-12-26T01:54:05+05:30",
+      "updatedAt": "2026-12-26T01:54:12+05:30",
       "audience": "active_only",
       "messageType": "custom",
       "channels": {
@@ -74,17 +74,17 @@
           "phone": "+919370475991",
           "email": "abhishekghodake8697@gmail.com",
           "emailStatus": "none",
-          "whatsappStatus": "pending",
-          "updatedAt": "2026-12-26T01:54:05+05:30"
+          "whatsappStatus": "delivered",
+          "updatedAt": "2026-12-26T01:54:12+05:30"
         }
       ],
       "counts": {
         "targeted": 1,
-        "sent": 0,
-        "delivered": 0,
+        "sent": 1,
+        "delivered": 1,
         "failed": 0,
         "skipped": 0,
-        "pending": 1
+        "pending": 0
       }
     }
   ]
