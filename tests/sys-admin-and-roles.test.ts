@@ -43,6 +43,10 @@ import {
   buildNewFloorManagerRecord,
   toPublicFloorManager,
 } from '@/lib/domain/floor-managers-service';
+import {
+  buildSampleFloorManagersSeed,
+  mergeSampleClients,
+} from '@/lib/domain/sample-seed';
 
 function encodeManagersStore(store: FloorManagerDataStore): string {
   return Buffer.from(JSON.stringify(store), 'utf-8').toString('base64');
@@ -315,4 +319,57 @@ describe('System Admin Auth, Floor Manager Lifecycle & Role Enforcement', () => 
     const deletedRes = await resolveActiveGymAuth(fmToken.token);
     expect(deletedRes.valid).toBe(false);
   }, 15_000);
+
+  it('merges sample clients non-destructively and seeds sample floor managers', async () => {
+    const emptyClientStore = {
+      version: 1,
+      nextSequence: 1,
+      updatedAt: '2026-12-26T00:00:00+05:30',
+      clients: [],
+      broadcasts: [],
+    };
+    const firstMerge = mergeSampleClients(emptyClientStore, '2026-12-26');
+    expect(firstMerge.addedCount).toBe(10);
+    expect(firstMerge.skippedCount).toBe(0);
+    expect(firstMerge.nextStore.nextSequence).toBe(11);
+
+    // Repeating merge skips duplicates without overwriting
+    const secondMerge = mergeSampleClients(firstMerge.nextStore, '2026-12-26');
+    expect(secondMerge.addedCount).toBe(0);
+    expect(secondMerge.skippedCount).toBe(10);
+
+    // Shifts sample dates forward cleanly for future dates
+    const futureMerge = mergeSampleClients(emptyClientStore, '2027-02-01');
+    expect(futureMerge.addedCount).toBe(10);
+    const priya = futureMerge.nextStore.clients.find((c) => c.id === 'GM-001');
+    expect(priya?.endDate).toBe('2027-02-03');
+
+    const emptyMgrStore: FloorManagerDataStore = {
+      version: 1,
+      nextSequence: 1,
+      updatedAt: '2026-12-26T00:00:00+05:30',
+      managers: [],
+      auditLogs: [],
+    };
+    const hash = await hashPassword('TempPass123');
+    const mgrSeed = buildSampleFloorManagersSeed(
+      emptyMgrStore,
+      hash,
+      'admin'
+    );
+    expect(mgrSeed.addedManagers.map((m) => m.username)).toEqual([
+      'manager.a',
+      'manager.b',
+      'manager.c',
+    ]);
+    expect(mgrSeed.nextStore.auditLogs).toHaveLength(3);
+
+    const repeatMgrSeed = buildSampleFloorManagersSeed(
+      mgrSeed.nextStore,
+      hash,
+      'admin'
+    );
+    expect(repeatMgrSeed.addedManagers).toHaveLength(0);
+    expect(repeatMgrSeed.skippedCount).toBe(3);
+  });
 });

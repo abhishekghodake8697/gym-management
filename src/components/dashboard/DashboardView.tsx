@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useMemo, useState } from 'react';
 import { ArrowRight, Plus, RefreshCw, UserPlus } from 'lucide-react';
 import { ClientsTable } from '@/components/clients/ClientsTable';
+import { LoadSampleDataButton } from '@/components/clients/LoadSampleDataButton';
 import { ExportExcelButton } from '@/components/ui/ExportExcelButton';
 import {
   GlassEmptyState,
@@ -148,6 +149,16 @@ export function DashboardView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {permissions.canDeleteClients && clients.length < 10 ? (
+            <LoadSampleDataButton
+              className="px-3.5 py-2 text-xs"
+              onLoaded={(payload) => {
+                setClients(payload.clients);
+                setTodayIST(payload.summary.todayIST);
+                setError(null);
+              }}
+            />
+          ) : null}
           {permissions.canExportExcel ? (
             <ExportExcelButton
               label="Export Excel"
@@ -214,9 +225,21 @@ export function DashboardView({
       ) : clients.length === 0 && !error ? (
         <GlassEmptyState
           title="No clients registered yet"
-          description="Replace your paper registration binder by adding your first gym member."
+          description="Replace your paper registration binder by adding your first gym member, or load sample data for now."
           actionHref="/clients/new"
           actionLabel="+ Add first client"
+          secondaryAction={
+            permissions.canDeleteClients ? (
+              <LoadSampleDataButton
+                className="px-4 py-2 text-sm"
+                onLoaded={(payload) => {
+                  setClients(payload.clients);
+                  setTodayIST(payload.summary.todayIST);
+                  setError(null);
+                }}
+              />
+            ) : null
+          }
         />
       ) : (
         <>

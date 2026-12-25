@@ -161,6 +161,7 @@ export async function proxy(request: NextRequest) {
     const isForbiddenApi =
       pathname.startsWith('/api/export') ||
       pathname.startsWith('/api/broadcasts') ||
+      pathname === '/api/clients/sample' ||
       (request.method === 'DELETE' && pathname.startsWith('/api/clients/'));
 
     if (isForbiddenApi) {

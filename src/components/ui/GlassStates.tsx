@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import { AlertCircle, RefreshCw, Users } from 'lucide-react';
 import Link from 'next/link';
 
@@ -27,11 +28,13 @@ export function GlassEmptyState({
   description,
   actionHref,
   actionLabel,
+  secondaryAction,
 }: {
   title: string;
   description: string;
   actionHref?: string;
   actionLabel?: string;
+  secondaryAction?: React.ReactNode;
 }) {
   return (
     <div className="glass-card flex flex-col items-center justify-center px-6 py-14 text-center">
@@ -40,13 +43,18 @@ export function GlassEmptyState({
       </div>
       <h3 className="text-base font-semibold text-white">{title}</h3>
       <p className="mt-1.5 max-w-md text-sm text-slate-400">{description}</p>
-      {actionHref && actionLabel ? (
-        <Link
-          href={actionHref}
-          className="btn-primary mt-5 inline-flex items-center px-4 py-2 text-sm"
-        >
-          {actionLabel}
-        </Link>
+      {(actionHref && actionLabel) || secondaryAction ? (
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          {actionHref && actionLabel ? (
+            <Link
+              href={actionHref}
+              className="btn-primary inline-flex items-center px-4 py-2 text-sm"
+            >
+              {actionLabel}
+            </Link>
+          ) : null}
+          {secondaryAction}
+        </div>
       ) : null}
     </div>
   );

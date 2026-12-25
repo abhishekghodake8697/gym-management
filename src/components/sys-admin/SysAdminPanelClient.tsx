@@ -11,9 +11,11 @@ import {
   Plus,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
   ToggleLeft,
   ToggleRight,
   Trash2,
+  X,
 } from 'lucide-react';
 import {
   DeleteManagerDialog,
@@ -99,6 +101,10 @@ export function SysAdminPanelClient({
     useState<AdminAuditEntry[]>(initialAuditLogs);
   const [panelError, setPanelError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [seedingSample, setSeedingSample] = useState(false);
+  const [sampleTempPasswordNotice, setSampleTempPasswordNotice] = useState<
+    string | null
+  >(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
   const [formModal, setFormModal] = useState<{
@@ -202,6 +208,42 @@ export function SysAdminPanelClient({
       setManagers([]);
       setAuditLogs([]);
       setAuthError(null);
+    }
+  }
+
+  async function handleLoadSampleManagers() {
+    setSeedingSample(true);
+    setPanelError(null);
+    try {
+      const res = await fetch('/api/sys-admin/managers/sample', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (res.status === 401) {
+        expireToLogin();
+        return;
+      }
+      const data = (await res.json().catch(() => ({}))) as {
+        addedCount?: number;
+        temporaryPassword?: string | null;
+        managers?: FloorManagerPublic[];
+        auditLogs?: AdminAuditEntry[];
+        error?: string;
+      };
+      if (!res.ok || !data.managers) {
+        setPanelError(data.error || "Couldn't load sample managers.");
+        return;
+      }
+      setManagers(data.managers);
+      setAuditLogs(data.auditLogs ?? []);
+      if (data.temporaryPassword) {
+        setSampleTempPasswordNotice(data.temporaryPassword);
+      }
+    } catch {
+      setPanelError("Couldn't load sample managers. Check your connection.");
+    } finally {
+      setSeedingSample(false);
     }
   }
 
@@ -430,6 +472,29 @@ export function SysAdminPanelClient({
           </div>
         ) : null}
 
+        {sampleTempPasswordNotice ? (
+          <div
+            role="status"
+            className="mt-5 flex items-start justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200"
+          >
+            <span>
+              Sample floor managers created. One-time temporary password:{' '}
+              <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-white">
+                {sampleTempPasswordNotice}
+              </code>{' '}
+              (required to change on first login).
+            </span>
+            <button
+              type="button"
+              onClick={() => setSampleTempPasswordNotice(null)}
+              aria-label="Dismiss notice"
+              className="rounded p-0.5 text-emerald-300 hover:bg-white/10"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ) : null}
+
         {/* Stacked manager cards */}
         <section aria-label="Floor manager list" className="mt-6 space-y-3.5">
           {managers.length === 0 ? (
@@ -438,16 +503,27 @@ export function SysAdminPanelClient({
                 No floor managers registered yet
               </p>
               <p className="mt-1 text-xs text-slate-400">
-                Create an account so floor managers can log in with a temporary password.
+                Create an account or load sample accounts so floor managers can log in with a temporary password.
               </p>
-              <button
-                type="button"
-                onClick={() => setFormModal({ mode: 'create', manager: null })}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#e10b3b] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#f01948]"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                New Floor Manager
-              </button>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setFormModal({ mode: 'create', manager: null })}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#e10b3b] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#f01948]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  New Floor Manager
+                </button>
+                <button
+                  type="button"
+                  disabled={seedingSample}
+                  onClick={handleLoadSampleManagers}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#0b0e17] px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-white/25 hover:text-white disabled:opacity-50"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-[#fb7185]" />
+                  {seedingSample ? 'Loading sample...' : 'Load sample data'}
+                </button>
+              </div>
             </div>
           ) : (
             managers.map((manager) => {
@@ -569,7 +645,7 @@ export function SysAdminPanelClient({
                     key={entry.id}
                     className="flex flex-col gap-1.5 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                       <span
                         className={`rounded border px-2 py-0.5 text-[10px] font-bold tracking-wider ${badge.className}`}
                       >
@@ -581,7 +657,7 @@ export function SysAdminPanelClient({
                       <span className="font-mono text-[11px] text-slate-400">
                         @{entry.targetUsername}
                       </span>
-                      <span className="text-slate-400">— {entry.details}</span>
+                      <span className="text-slate-400">· {entry.details}</span>
                     </div>
                     <span className="shrink-0 text-[11px] text-slate-500">
                       {formatISTTimestamp(entry.timestamp)}

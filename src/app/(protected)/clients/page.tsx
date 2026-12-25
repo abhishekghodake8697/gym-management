@@ -4,6 +4,7 @@ import {
   ClientsTable,
   type StatusFilterValue,
 } from '@/components/clients/ClientsTable';
+import { LoadSampleDataButton } from '@/components/clients/LoadSampleDataButton';
 import { GlassEmptyState, GlassErrorState } from '@/components/ui/GlassStates';
 import { requirePageSession } from '@/lib/auth/server-guard';
 import { getTodayIST } from '@/lib/dates/ist';
@@ -78,9 +79,14 @@ export default async function AllClientsPage({
       ) : clients.length === 0 ? (
         <GlassEmptyState
           title="No clients registered yet"
-          description="Start building your digital member directory by registering your first gym client."
+          description="Start building your digital member directory by registering your first gym client, or load sample data for now."
           actionHref="/clients/new"
           actionLabel="+ Register client"
+          secondaryAction={
+            auth.permissions.canDeleteClients ? (
+              <LoadSampleDataButton className="px-4 py-2 text-sm" />
+            ) : null
+          }
         />
       ) : (
         <ClientsTable
