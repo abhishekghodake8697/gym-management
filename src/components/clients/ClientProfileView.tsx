@@ -22,6 +22,7 @@ import {
   formatISTTimestamp,
   formatShortPeriod,
 } from '@/lib/dates/ist';
+import { hasMeaningfulFieldValue } from '@/lib/domain/display';
 import { formatPhoneDisplay } from '@/lib/domain/phone';
 import { buildWhatsAppReminderUrl } from '@/lib/domain/reminders';
 import type { ClientWithStatus } from '@/lib/domain/types';
@@ -215,6 +216,8 @@ export function ClientProfileView({
 
   const sortedRenewals = [...client.renewalHistory].reverse();
   const sortedPayments = [...client.paymentHistory].reverse();
+  const showEmergencyContact = hasMeaningfulFieldValue(client.emergencyContact);
+  const showAddress = hasMeaningfulFieldValue(client.address);
 
   return (
     <div className="space-y-6">
@@ -294,11 +297,11 @@ export function ClientProfileView({
       </div>
 
       {/* 3-Column Glass Layout matching mockup */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-3">
         {/* Column 1: Details */}
-        <section className="glass-card p-6">
+        <section className="glass-card flex h-full flex-col p-6">
           <h2 className="text-base font-semibold text-white">Details</h2>
-          <dl className="mt-4 space-y-3.5 text-sm">
+          <dl className="mt-4 flex flex-col gap-3.5 text-sm">
             <div>
               <dt className="text-xs text-slate-400">Phone</dt>
               <dd className="mt-0.5 font-medium text-slate-100">
@@ -325,20 +328,22 @@ export function ClientProfileView({
                 </dd>
               </div>
             </div>
-            <div>
-              <dt className="text-xs text-slate-400">Emergency contact</dt>
-              <dd className="mt-0.5 text-slate-100">
-                {client.emergencyContact || (
-                  <span className="text-slate-500">—</span>
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-slate-400">Address</dt>
-              <dd className="mt-0.5 text-slate-200">
-                {client.address || <span className="text-slate-500">—</span>}
-              </dd>
-            </div>
+            {showEmergencyContact ? (
+              <div>
+                <dt className="text-xs text-slate-400">Emergency contact</dt>
+                <dd className="mt-0.5 text-slate-100">
+                  {client.emergencyContact.trim()}
+                </dd>
+              </div>
+            ) : null}
+            {showAddress ? (
+              <div>
+                <dt className="text-xs text-slate-400">Address</dt>
+                <dd className="mt-0.5 text-slate-200">
+                  {client.address.trim()}
+                </dd>
+              </div>
+            ) : null}
 
             <div className="border-t border-white/10 pt-3.5">
               <div className="grid grid-cols-2 gap-3">
@@ -393,29 +398,11 @@ export function ClientProfileView({
               <dt className="text-xs text-slate-400">Payment mode</dt>
               <dd className="mt-0.5 text-slate-100">{client.paymentMode}</dd>
             </div>
-
-            <div>
-              <dt className="text-xs text-slate-400">Notes</dt>
-              <dd className="mt-0.5 text-slate-200">
-                {client.notes || <span className="text-slate-500">None</span>}
-              </dd>
-            </div>
-
-            <div>
-              <dt className="text-xs text-slate-400">Consent</dt>
-              <dd className="mt-0.5 text-xs text-emerald-300/90">
-                {client.optedOut
-                  ? 'Opted out of messages'
-                  : client.consentGiven
-                  ? `Confirmed (${formatISTTimestamp(client.consentGivenAt)})`
-                  : 'Not recorded'}
-              </dd>
-            </div>
           </dl>
         </section>
 
         {/* Column 2: Renew membership */}
-        <section id="renew">
+        <section id="renew" className="flex h-full flex-col">
           <RenewFormCard
             client={client}
             todayIST={todayIST}
@@ -424,80 +411,85 @@ export function ClientProfileView({
         </section>
 
         {/* Column 3: History */}
-        <section className="glass-card flex flex-col gap-5 p-6">
-          <div>
-            <h2 className="text-base font-semibold text-white">History</h2>
-            <p className="mt-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs text-slate-300">
-              Last reminded:{' '}
-              <span className="font-medium text-white">
-                {client.lastRemindedOn
-                  ? `${formatISTTimestamp(client.lastRemindedOn)} (${client.lastReminderChannel ?? 'Unknown'})`
-                  : 'not yet'}
-              </span>
-            </p>
-          </div>
+        <section className="glass-card flex h-full flex-col p-6">
+          <h2 className="shrink-0 text-base font-semibold text-white">
+            History
+          </h2>
 
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Membership timeline
-            </h3>
-            <ul className="mt-2.5 space-y-2.5">
-              {sortedRenewals.map((entry) => (
-                <li
-                  key={entry.id}
-                  className="rounded-xl border border-white/8 bg-white/[0.03] px-3.5 py-2.5 text-xs"
-                >
-                  <div className="flex items-center justify-between gap-2 font-medium text-slate-100">
-                    <span>
-                      {formatDisplayDate(entry.date)} · {entry.type}, {entry.plan}
-                    </span>
-                    <span className="text-teal-300">
-                      {formatINR(entry.fee)}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
-                    <span>
-                      {formatShortPeriod(entry.startDate, entry.endDate)}
-                    </span>
-                    <span>
-                      Paid {formatINR(entry.amountPaid)} ({entry.paymentMode})
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Payment ledger
-            </h3>
-            {sortedPayments.length === 0 ? (
-              <p className="mt-2 text-xs text-slate-400">
-                No payments recorded yet.
+          <div className="mt-4 lg:relative lg:flex-1">
+            <div className="glass-scroll flex flex-col gap-5 lg:absolute lg:inset-0 lg:overflow-y-auto lg:pr-1.5">
+              <p className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs text-slate-300">
+                Last reminded:{' '}
+                <span className="font-medium text-white">
+                  {client.lastRemindedOn
+                    ? `${formatISTTimestamp(client.lastRemindedOn)} (${client.lastReminderChannel ?? 'Unknown'})`
+                    : 'not yet'}
+                </span>
               </p>
-            ) : (
-              <ul className="mt-2.5 space-y-2">
-                {sortedPayments.map((pay) => (
-                  <li
-                    key={pay.id}
-                    className="flex items-center justify-between rounded-xl border border-white/8 bg-white/[0.03] px-3.5 py-2 text-xs"
-                  >
-                    <div>
-                      <div className="font-medium text-slate-200">
-                        {pay.purpose}
+
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Membership timeline
+                </h3>
+                <ul className="mt-2.5 space-y-2.5">
+                  {sortedRenewals.map((entry) => (
+                    <li
+                      key={entry.id}
+                      className="rounded-xl border border-white/8 bg-white/[0.03] px-3.5 py-2.5 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2 font-medium text-slate-100">
+                        <span>
+                          {formatDisplayDate(entry.date)} · {entry.type}, {entry.plan}
+                        </span>
+                        <span className="text-teal-300">
+                          {formatINR(entry.fee)}
+                        </span>
                       </div>
-                      <div className="text-[11px] text-slate-400">
-                        {formatDisplayDate(pay.date)} · {pay.paymentMode}
+                      <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
+                        <span>
+                          {formatShortPeriod(entry.startDate, entry.endDate)}
+                        </span>
+                        <span>
+                          Paid {formatINR(entry.amountPaid)} ({entry.paymentMode})
+                        </span>
                       </div>
-                    </div>
-                    <span className="font-semibold text-emerald-300">
-                      {formatINR(pay.amount)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Payment ledger
+                </h3>
+                {sortedPayments.length === 0 ? (
+                  <p className="mt-2 text-xs text-slate-400">
+                    No payments recorded yet.
+                  </p>
+                ) : (
+                  <ul className="mt-2.5 space-y-2">
+                    {sortedPayments.map((pay) => (
+                      <li
+                        key={pay.id}
+                        className="flex items-center justify-between rounded-xl border border-white/8 bg-white/[0.03] px-3.5 py-2 text-xs"
+                      >
+                        <div>
+                          <div className="font-medium text-slate-200">
+                            {pay.purpose}
+                          </div>
+                          <div className="text-[11px] text-slate-400">
+                            {formatDisplayDate(pay.date)} · {pay.paymentMode}
+                          </div>
+                        </div>
+                        <span className="font-semibold text-emerald-300">
+                          {formatINR(pay.amount)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
           </div>
         </section>
       </div>

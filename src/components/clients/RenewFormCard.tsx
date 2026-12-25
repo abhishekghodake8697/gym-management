@@ -161,7 +161,7 @@ export function RenewFormCard({
   }
 
   return (
-    <div className="glass-card p-6">
+    <div className="glass-card flex h-full flex-col p-6">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base font-semibold text-white">{compactTitle}</h2>
         <span
@@ -184,7 +184,11 @@ export function RenewFormCard({
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit} className="mt-4 space-y-3.5" noValidate>
+      <form
+        onSubmit={handleSubmit}
+        className="mt-4 flex flex-1 flex-col gap-3.5"
+        noValidate
+      >
         <div>
           <label
             htmlFor={`renew-plan-${client.id}`}
@@ -343,7 +347,7 @@ export function RenewFormCard({
           </div>
         ) : null}
 
-        <div className="flex items-center gap-2.5 pt-1">
+        <div className="mt-auto flex items-center gap-2.5 pt-2">
           {onCancel ? (
             <button
               type="button"
