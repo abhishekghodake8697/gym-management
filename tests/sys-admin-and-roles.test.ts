@@ -253,7 +253,7 @@ describe('System Admin Auth, Floor Manager Lifecycle & Role Enforcement', () => 
     });
     expect(getRolePermissions('floor_manager')).toEqual({
       canDeleteClients: false,
-      canExportExcel: false,
+      canExportExcel: true,
       canBroadcast: false,
       canManageLogins: false,
     });
@@ -303,7 +303,7 @@ describe('System Admin Auth, Floor Manager Lifecycle & Role Enforcement', () => 
     if (activeRes.valid) {
       expect(activeRes.auth.mustChangePassword).toBe(true);
       expect(activeRes.auth.permissions.canDeleteClients).toBe(false);
-      expect(activeRes.auth.permissions.canExportExcel).toBe(false);
+      expect(activeRes.auth.permissions.canExportExcel).toBe(true);
       expect(activeRes.auth.permissions.canBroadcast).toBe(false);
     }
 

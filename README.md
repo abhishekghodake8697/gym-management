@@ -106,7 +106,7 @@ MANAGER_PASSWORD=admin123
 - Configure `SYS_ADMIN_KEY` in `.env.local` / Vercel Environment Variables using a long random secret key (generated automatically by `npm run hash-password`). Never expose this key in frontend code (`NEXT_PUBLIC_*`).
 - Admin authentication is rate-limited on the server and issues a short-lived (15-minute), signed `HttpOnly; SameSite=Strict; Secure` cookie (`sys_admin_session`).
 - Floor manager credentials (`bcrypt`-hashed passwords) and audit logs (recording who was added, edited, enabled, disabled, password-reset, or deleted, and when) are stored in `data/floor-managers.json` inside your private GitHub data repo.
-- Floor managers sign in on the normal `/login` page, must replace their temporary password on first login (`/change-password`), and have server-enforced access to view/add/edit clients, renew memberships, record payments, and send individual reminders—while deleting clients, Excel export, broadcasts, and login management remain restricted to the gym owner (`owner`) or System Admin Panel.
+- Floor managers sign in on the normal `/login` page, must replace their temporary password on first login (`/change-password`), and have server-enforced access to view/add/edit clients, renew memberships, record payments, send individual reminders, and export Excel—while deleting clients, broadcasts, and login management remain restricted to the gym owner (`owner`) or System Admin Panel.
 
 ---
 

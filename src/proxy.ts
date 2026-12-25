@@ -159,7 +159,6 @@ export async function proxy(request: NextRequest) {
   // Enforce server-side role restrictions for floor managers
   if (auth.role === 'floor_manager') {
     const isForbiddenApi =
-      pathname.startsWith('/api/export') ||
       pathname.startsWith('/api/broadcasts') ||
       pathname === '/api/clients/sample' ||
       (request.method === 'DELETE' && pathname.startsWith('/api/clients/'));

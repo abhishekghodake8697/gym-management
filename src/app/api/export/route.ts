@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireOwnerApiSession } from '@/lib/auth/server-guard';
+import { requireApiSession } from '@/lib/auth/server-guard';
 import { getTodayIST } from '@/lib/dates/ist';
 import {
   enrichClient,
@@ -55,7 +55,7 @@ function matchesSearchQuery(client: ClientWithStatus, queryRaw: string): boolean
 }
 
 export async function GET(request: NextRequest) {
-  const auth = await requireOwnerApiSession();
+  const auth = await requireApiSession();
   if (auth.errorResponse) {
     return auth.errorResponse;
   }

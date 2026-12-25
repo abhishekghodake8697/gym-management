@@ -12,7 +12,7 @@ export function getRolePermissions(role: UserRole): UserPermissions {
 
   return {
     canDeleteClients: false,
-    canExportExcel: false,
+    canExportExcel: true,
     canBroadcast: false,
     canManageLogins: false,
   };
