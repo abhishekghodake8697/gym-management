@@ -1,7 +1,7 @@
 {
   "version": 1,
   "nextSequence": 3,
-  "updatedAt": "2026-12-26T01:35:02+05:30",
+  "updatedAt": "2026-12-26T01:54:05+05:30",
   "clients": [
     {
       "id": "GM-002",
@@ -52,6 +52,40 @@
       "lastReminderChannel": null,
       "createdAt": "2026-12-26T01:35:02+05:30",
       "updatedAt": "2026-12-26T01:35:02+05:30"
+    }
+  ],
+  "broadcasts": [
+    {
+      "id": "bc_8876abf3",
+      "createdAt": "2026-12-26T01:54:05+05:30",
+      "updatedAt": "2026-12-26T01:54:05+05:30",
+      "audience": "active_only",
+      "messageType": "custom",
+      "channels": {
+        "whatsapp": true,
+        "email": false
+      },
+      "subject": "An update from Tungsten Fitness",
+      "message": "We are adding a new evening batch from Monday. Ask at the front desk for timings. Thank you.",
+      "recipients": [
+        {
+          "clientId": "GM-002",
+          "fullName": "Abhishek Ghodake",
+          "phone": "+919370475991",
+          "email": "abhishekghodake8697@gmail.com",
+          "emailStatus": "none",
+          "whatsappStatus": "pending",
+          "updatedAt": "2026-12-26T01:54:05+05:30"
+        }
+      ],
+      "counts": {
+        "targeted": 1,
+        "sent": 0,
+        "delivered": 0,
+        "failed": 0,
+        "skipped": 0,
+        "pending": 1
+      }
     }
   ]
 }
