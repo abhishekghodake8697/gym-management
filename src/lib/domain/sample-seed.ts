@@ -1,10 +1,15 @@
 import sampleClientsFile from '../../../sample-data/clients.json';
 import { addDaysIST, diffCalendarDays, getTodayIST } from '@/lib/dates/ist';
 import {
+  applyFloorManagerDeletion,
   buildNewFloorManagerRecord,
   normalizeFloorManagerUsername,
 } from '@/lib/domain/floor-managers-service';
 import { normalizeIndianPhone } from '@/lib/domain/phone';
+import {
+  isSampleClientRecord,
+  isSampleFloorManagerRecord,
+} from '@/lib/domain/sample-markers';
 import type {
   ClientDataStore,
   ClientRecord,
@@ -109,7 +114,7 @@ export function mergeSampleClients(
 
     existingIds.add(sampleIdUpper);
     if (samplePhone) existingPhones.add(samplePhone);
-    toAdd.push(sample);
+    toAdd.push({ ...sample, isSample: true });
   }
 
   const nextClients = [...store.clients, ...toAdd];
@@ -126,6 +131,22 @@ export function mergeSampleClients(
     },
     addedCount: toAdd.length,
     skippedCount,
+  };
+}
+
+export function removeSampleClients(store: ClientDataStore): {
+  nextStore: ClientDataStore;
+  removedCount: number;
+} {
+  const remaining = store.clients.filter((c) => !isSampleClientRecord(c));
+  const removedCount = store.clients.length - remaining.length;
+
+  return {
+    nextStore: {
+      ...store,
+      clients: remaining,
+    },
+    removedCount,
   };
 }
 
@@ -162,7 +183,7 @@ export function buildSampleFloorManagersSeed(
 
     const built = buildNewFloorManagerRecord(
       workingStore,
-      sample,
+      { ...sample, isSample: true },
       passwordHash,
       reservedOwnerUsername,
       now
@@ -176,5 +197,26 @@ export function buildSampleFloorManagersSeed(
     nextStore: workingStore,
     addedManagers,
     skippedCount,
+  };
+}
+
+export function removeSampleFloorManagersSeed(
+  store: FloorManagerDataStore,
+  now: Date = new Date()
+): {
+  nextStore: FloorManagerDataStore;
+  removedCount: number;
+} {
+  let workingStore = store;
+  const targets = store.managers.filter((m) => isSampleFloorManagerRecord(m));
+
+  for (const target of targets) {
+    const deleted = applyFloorManagerDeletion(workingStore, target.id, now);
+    workingStore = deleted.nextStore;
+  }
+
+  return {
+    nextStore: workingStore,
+    removedCount: targets.length,
   };
 }

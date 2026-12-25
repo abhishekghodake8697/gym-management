@@ -23,6 +23,7 @@ import {
 } from '@/components/sys-admin/SysAdminModal';
 import { formatISTSlashDate, formatISTTimestamp } from '@/lib/dates/ist';
 import { formatPhoneDisplay } from '@/lib/domain/phone';
+import { countSampleManagers } from '@/lib/domain/sample-markers';
 import type {
   AdminAuditAction,
   AdminAuditEntry,
@@ -102,6 +103,8 @@ export function SysAdminPanelClient({
   const [panelError, setPanelError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [seedingSample, setSeedingSample] = useState(false);
+  const [removingSample, setRemovingSample] = useState(false);
+  const [confirmRemoveSampleOpen, setConfirmRemoveSampleOpen] = useState(false);
   const [sampleTempPasswordNotice, setSampleTempPasswordNotice] = useState<
     string | null
   >(null);
@@ -244,6 +247,40 @@ export function SysAdminPanelClient({
       setPanelError("Couldn't load sample managers. Check your connection.");
     } finally {
       setSeedingSample(false);
+    }
+  }
+
+  async function handleConfirmRemoveSampleManagers() {
+    setRemovingSample(true);
+    setPanelError(null);
+    try {
+      const res = await fetch('/api/sys-admin/managers/sample', {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (res.status === 401) {
+        expireToLogin();
+        return;
+      }
+      const data = (await res.json().catch(() => ({}))) as {
+        removedCount?: number;
+        managers?: FloorManagerPublic[];
+        auditLogs?: AdminAuditEntry[];
+        error?: string;
+      };
+      if (!res.ok || !data.managers) {
+        setPanelError(data.error || "Couldn't remove sample managers.");
+        return;
+      }
+      setManagers(data.managers);
+      setAuditLogs(data.auditLogs ?? []);
+      setSampleTempPasswordNotice(null);
+      setConfirmRemoveSampleOpen(false);
+    } catch {
+      setPanelError("Couldn't remove sample managers. Check your connection.");
+    } finally {
+      setRemovingSample(false);
     }
   }
 
@@ -428,6 +465,17 @@ export function SysAdminPanelClient({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            {countSampleManagers(managers) > 0 ? (
+              <button
+                type="button"
+                onClick={() => setConfirmRemoveSampleOpen(true)}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 text-xs font-medium text-rose-300 transition hover:border-rose-400/50 hover:bg-rose-500/20"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Remove sample data
+              </button>
+            ) : null}
+
             <button
               type="button"
               onClick={loadAccounts}
@@ -690,6 +738,64 @@ export function SysAdminPanelClient({
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeleteTarget(null)}
       />
+
+      {confirmRemoveSampleOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="remove-sample-managers-title"
+          onClick={() => {
+            if (!removingSample) setConfirmRemoveSampleOpen(false);
+          }}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-white/10 bg-[#121622] p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h3
+                  id="remove-sample-managers-title"
+                  className="text-base font-semibold text-white"
+                >
+                  Remove sample floor managers?
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
+                  Removes the {countSampleManagers(managers)} sample floor manager accounts and ends their active sessions. Managers you created manually will stay untouched.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={removingSample}
+                onClick={() => setConfirmRemoveSampleOpen(false)}
+                aria-label="Close confirmation dialog"
+                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white disabled:opacity-40"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-6 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                disabled={removingSample}
+                onClick={() => setConfirmRemoveSampleOpen(false)}
+                className="rounded-xl border border-white/10 bg-[#0b0e17] px-4 py-2 text-xs font-medium text-slate-300 transition hover:border-white/20 hover:text-white disabled:opacity-40"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={removingSample}
+                onClick={handleConfirmRemoveSampleManagers}
+                className="rounded-xl bg-[#e10b3b] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#f01948] disabled:opacity-55"
+              >
+                {removingSample ? 'Removing...' : 'Remove sample data'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

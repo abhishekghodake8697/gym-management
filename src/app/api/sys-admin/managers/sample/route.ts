@@ -3,7 +3,10 @@ import { NextResponse } from 'next/server';
 import { hashPassword } from '@/lib/auth/password';
 import { requireSysAdminApiSession } from '@/lib/auth/sys-admin';
 import { toPublicFloorManager } from '@/lib/domain/floor-managers-service';
-import { buildSampleFloorManagersSeed } from '@/lib/domain/sample-seed';
+import {
+  buildSampleFloorManagersSeed,
+  removeSampleFloorManagersSeed,
+} from '@/lib/domain/sample-seed';
 import { logServerError } from '@/lib/server/error-log';
 import { mutateFloorManagerStore } from '@/lib/storage/github-repo';
 
@@ -53,6 +56,42 @@ export async function POST() {
     logServerError('POST /api/sys-admin/managers/sample', err);
     return NextResponse.json(
       { error: "Couldn't load sample managers. Please try again." },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+}
+
+export async function DELETE() {
+  const auth = await requireSysAdminApiSession();
+  if (auth.errorResponse) {
+    return auth.errorResponse;
+  }
+
+  try {
+    const { store, result } = await mutateFloorManagerStore(
+      (latestStore) => {
+        const cleaned = removeSampleFloorManagersSeed(latestStore);
+        return {
+          nextStore: cleaned.nextStore,
+          result: { removedCount: cleaned.removedCount },
+        };
+      },
+      'Remove sample floor managers'
+    );
+
+    return NextResponse.json(
+      {
+        ok: true,
+        removedCount: result.removedCount,
+        managers: store.managers.map(toPublicFloorManager),
+        auditLogs: store.auditLogs,
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  } catch (err) {
+    logServerError('DELETE /api/sys-admin/managers/sample', err);
+    return NextResponse.json(
+      { error: "Couldn't remove sample managers. Please try again." },
       { status: 500, headers: { 'Cache-Control': 'no-store' } }
     );
   }

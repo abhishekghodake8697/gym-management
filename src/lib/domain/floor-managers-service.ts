@@ -28,6 +28,7 @@ export function toPublicFloorManager(
     status: record.status,
     mustChangePassword: record.mustChangePassword,
     sessionVersion: record.sessionVersion,
+    ...(record.isSample ? { isSample: true } : {}),
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
     passwordChangedAt: record.passwordChangedAt,
@@ -128,6 +129,7 @@ export interface CreateFloorManagerInput {
   fullName: string;
   phone: string;
   username: string;
+  isSample?: boolean;
 }
 
 export function buildNewFloorManagerRecord(
@@ -161,6 +163,7 @@ export function buildNewFloorManagerRecord(
     status: 'active',
     mustChangePassword: true,
     sessionVersion: 1,
+    ...(input.isSample ? { isSample: true } : {}),
     createdAt: nowIso,
     updatedAt: nowIso,
     passwordChangedAt: null,

@@ -46,6 +46,8 @@ import {
 import {
   buildSampleFloorManagersSeed,
   mergeSampleClients,
+  removeSampleClients,
+  removeSampleFloorManagersSeed,
 } from '@/lib/domain/sample-seed';
 
 function encodeManagersStore(store: FloorManagerDataStore): string {
@@ -371,5 +373,42 @@ describe('System Admin Auth, Floor Manager Lifecycle & Role Enforcement', () => 
     );
     expect(repeatMgrSeed.addedManagers).toHaveLength(0);
     expect(repeatMgrSeed.skippedCount).toBe(3);
+
+    // Removing sample floor managers preserves custom managers and logs deletions
+    const withCustomMgr = buildNewFloorManagerRecord(
+      mgrSeed.nextStore,
+      {
+        fullName: 'Real Floor Lead',
+        phone: '+919820100099',
+        username: 'real.lead',
+      },
+      hash,
+      'admin'
+    );
+    const removedMgrs = removeSampleFloorManagersSeed(withCustomMgr.nextStore);
+    expect(removedMgrs.removedCount).toBe(3);
+    expect(removedMgrs.nextStore.managers.map((m) => m.username)).toEqual([
+      'real.lead',
+    ]);
+    expect(
+      removedMgrs.nextStore.auditLogs.slice(0, 3).map((l) => l.action)
+    ).toEqual(['deleted', 'deleted', 'deleted']);
+
+    // Removing sample clients preserves manually added clients
+    const customClient = {
+      ...firstMerge.nextStore.clients[0],
+      id: 'GM-099',
+      fullName: 'Real Member',
+      phone: '+919999988888',
+      isSample: false,
+    };
+    const removedClients = removeSampleClients({
+      ...firstMerge.nextStore,
+      clients: [...firstMerge.nextStore.clients, customClient],
+    });
+    expect(removedClients.removedCount).toBe(10);
+    expect(removedClients.nextStore.clients.map((c) => c.id)).toEqual([
+      'GM-099',
+    ]);
   });
 });

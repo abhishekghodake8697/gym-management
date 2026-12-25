@@ -4,7 +4,10 @@ import Link from 'next/link';
 import { useCallback, useMemo, useState } from 'react';
 import { ArrowRight, Plus, RefreshCw, UserPlus } from 'lucide-react';
 import { ClientsTable } from '@/components/clients/ClientsTable';
-import { LoadSampleDataButton } from '@/components/clients/LoadSampleDataButton';
+import {
+  LoadSampleDataButton,
+  RemoveSampleDataButton,
+} from '@/components/clients/LoadSampleDataButton';
 import { ExportExcelButton } from '@/components/ui/ExportExcelButton';
 import {
   GlassEmptyState,
@@ -13,6 +16,10 @@ import {
 } from '@/components/ui/GlassStates';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatDisplayDate, formatINR } from '@/lib/dates/ist';
+import {
+  countSampleClients,
+  SAMPLE_CLIENT_COUNT,
+} from '@/lib/domain/sample-markers';
 import type {
   ClientWithStatus,
   DashboardSummary,
@@ -77,6 +84,11 @@ export function DashboardView({
   const summary = useMemo(
     () => deriveSummary(clients, todayIST),
     [clients, todayIST]
+  );
+
+  const sampleClientCount = useMemo(
+    () => countSampleClients(clients),
+    [clients]
   );
 
   const refreshData = useCallback(async () => {
@@ -149,10 +161,22 @@ export function DashboardView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {permissions.canDeleteClients && clients.length < 10 ? (
+          {permissions.canDeleteClients &&
+          sampleClientCount < SAMPLE_CLIENT_COUNT ? (
             <LoadSampleDataButton
               className="px-3.5 py-2 text-xs"
               onLoaded={(payload) => {
+                setClients(payload.clients);
+                setTodayIST(payload.summary.todayIST);
+                setError(null);
+              }}
+            />
+          ) : null}
+          {permissions.canDeleteClients && sampleClientCount > 0 ? (
+            <RemoveSampleDataButton
+              sampleCount={sampleClientCount}
+              className="px-3.5 py-2 text-xs"
+              onRemoved={(payload) => {
                 setClients(payload.clients);
                 setTodayIST(payload.summary.todayIST);
                 setError(null);

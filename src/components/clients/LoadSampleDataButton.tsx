@@ -2,8 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Trash2 } from 'lucide-react';
 import { useToast } from '@/components/layout/ToastProvider';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import type { ClientWithStatus, DashboardSummary } from '@/lib/domain/types';
 
 interface LoadSampleDataButtonProps {
@@ -35,7 +36,6 @@ export function LoadSampleDataButton({
       });
       const data = (await res.json().catch(() => ({}))) as {
         addedCount?: number;
-        skippedCount?: number;
         clients?: ClientWithStatus[];
         summary?: DashboardSummary;
         error?: string;
@@ -93,5 +93,103 @@ export function LoadSampleDataButton({
       <Sparkles className="h-3.5 w-3.5 text-teal-300" />
       {loading ? 'Loading sample...' : label}
     </button>
+  );
+}
+
+interface RemoveSampleDataButtonProps {
+  sampleCount: number;
+  className?: string;
+  label?: string;
+  onRemoved?: (payload: {
+    clients: ClientWithStatus[];
+    summary: DashboardSummary;
+    removedCount: number;
+  }) => void;
+}
+
+export function RemoveSampleDataButton({
+  sampleCount,
+  className = 'px-3.5 py-2 text-xs',
+  label = 'Remove sample data',
+  onRemoved,
+}: RemoveSampleDataButtonProps) {
+  const router = useRouter();
+  const { showToast } = useToast();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [removing, setRemoving] = useState(false);
+
+  async function handleConfirmRemove() {
+    setRemoving(true);
+    try {
+      const res = await fetch('/api/clients/sample', {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        removedCount?: number;
+        clients?: ClientWithStatus[];
+        summary?: DashboardSummary;
+        error?: string;
+      };
+
+      if (!res.ok || !data.clients || !data.summary) {
+        showToast({
+          variant: 'error',
+          title: "Couldn't remove sample data",
+          description: data.error || 'Please try again.',
+        });
+        return;
+      }
+
+      const removedCount = data.removedCount ?? 0;
+      setConfirmOpen(false);
+      showToast({
+        variant: 'success',
+        title: `Removed ${removedCount} sample ${removedCount === 1 ? 'client' : 'clients'}`,
+      });
+
+      if (onRemoved) {
+        onRemoved({
+          clients: data.clients,
+          summary: data.summary,
+          removedCount,
+        });
+      } else {
+        router.refresh();
+      }
+    } catch {
+      showToast({
+        variant: 'error',
+        title: "Couldn't remove sample data",
+        description: 'Check your connection and try again.',
+      });
+    } finally {
+      setRemoving(false);
+    }
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        disabled={removing}
+        onClick={() => setConfirmOpen(true)}
+        className={`btn-danger-glass inline-flex items-center gap-1.5 font-medium ${className}`}
+      >
+        <Trash2 className="h-3.5 w-3.5" />
+        {removing ? 'Removing...' : label}
+      </button>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Remove sample clients?"
+        description={`This removes the ${sampleCount} sample ${sampleCount === 1 ? 'client' : 'clients'}. Any clients you added manually will stay untouched.`}
+        confirmLabel="Remove sample data"
+        loading={removing}
+        onConfirm={handleConfirmRemove}
+        onCancel={() => setConfirmOpen(false)}
+      />
+    </>
   );
 }

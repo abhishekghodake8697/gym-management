@@ -4,12 +4,19 @@ import {
   ClientsTable,
   type StatusFilterValue,
 } from '@/components/clients/ClientsTable';
-import { LoadSampleDataButton } from '@/components/clients/LoadSampleDataButton';
+import {
+  LoadSampleDataButton,
+  RemoveSampleDataButton,
+} from '@/components/clients/LoadSampleDataButton';
 import { GlassEmptyState, GlassErrorState } from '@/components/ui/GlassStates';
 import { requirePageSession } from '@/lib/auth/server-guard';
 import { getTodayIST } from '@/lib/dates/ist';
 import { enrichClients } from '@/lib/domain/clients-service';
 import { getGymName } from '@/lib/domain/reminders';
+import {
+  countSampleClients,
+  SAMPLE_CLIENT_COUNT,
+} from '@/lib/domain/sample-markers';
 import type { ClientWithStatus } from '@/lib/domain/types';
 import { logServerError } from '@/lib/server/error-log';
 import { readClientStore } from '@/lib/storage/github-repo';
@@ -50,6 +57,8 @@ export default async function AllClientsPage({
     loadError = "Couldn't load clients. Please try again.";
   }
 
+  const sampleClientCount = countSampleClients(clients);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -62,13 +71,25 @@ export default async function AllClientsPage({
           </p>
         </div>
 
-        <Link
-          href="/clients/new"
-          className="btn-primary inline-flex items-center gap-1.5 self-start px-4 py-2 text-xs sm:self-auto"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Add client
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          {auth.permissions.canDeleteClients &&
+          sampleClientCount < SAMPLE_CLIENT_COUNT ? (
+            <LoadSampleDataButton className="px-3.5 py-2 text-xs" />
+          ) : null}
+          {auth.permissions.canDeleteClients && sampleClientCount > 0 ? (
+            <RemoveSampleDataButton
+              sampleCount={sampleClientCount}
+              className="px-3.5 py-2 text-xs"
+            />
+          ) : null}
+          <Link
+            href="/clients/new"
+            className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add client
+          </Link>
+        </div>
       </div>
 
       {loadError ? (

@@ -74,6 +74,7 @@ export interface ClientRecord {
   paymentHistory: PaymentHistoryEntry[];
   lastRemindedOn: string | null;
   lastReminderChannel: ReminderChannel | null;
+  isSample?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -160,6 +161,7 @@ export interface FloorManagerRecord {
   status: FloorManagerStatus;
   mustChangePassword: boolean;
   sessionVersion: number;
+  isSample?: boolean;
   createdAt: string;
   updatedAt: string;
   passwordChangedAt: string | null;
