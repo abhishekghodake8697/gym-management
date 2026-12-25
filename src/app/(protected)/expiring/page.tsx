@@ -8,6 +8,7 @@ import { getTodayIST } from '@/lib/dates/ist';
 import { enrichClients } from '@/lib/domain/clients-service';
 import { getGymName } from '@/lib/domain/reminders';
 import type { ClientWithStatus } from '@/lib/domain/types';
+import { logServerError } from '@/lib/server/error-log';
 import { readClientStore } from '@/lib/storage/github-repo';
 
 export const dynamic = 'force-dynamic';
@@ -36,10 +37,8 @@ export default async function ExpiringSoonPage({
     const { store } = await readClientStore();
     clients = enrichClients(store.clients, todayIST);
   } catch (err) {
-    loadError =
-      err instanceof Error
-        ? err.message
-        : 'Unable to fetch membership expiry data from GitHub.';
+    logServerError('ExpiringSoonPage load', err);
+    loadError = "Couldn't load expiring memberships. Please try again.";
   }
 
   if (loadError) {

@@ -1,12 +1,13 @@
 import {
   getSessionSecret,
+  INACTIVITY_TIMEOUT_SECONDS,
   SESSION_COOKIE_NAME,
-  SESSION_DURATION_SECONDS,
 } from '@/lib/auth/config';
 
 export interface SessionPayload {
   sub: string;
   iat: number;
+  lastActivity: number;
   exp: number;
 }
 
@@ -45,13 +46,15 @@ async function importHmacKey(secret: string): Promise<CryptoKey> {
 
 export async function signSessionToken(
   username: string,
-  nowSeconds: number = Math.floor(Date.now() / 1000)
+  nowSeconds: number = Math.floor(Date.now() / 1000),
+  timeoutSeconds: number = INACTIVITY_TIMEOUT_SECONDS
 ): Promise<{ token: string; expiresAt: number }> {
   const secret = getSessionSecret();
   const payload: SessionPayload = {
     sub: username,
     iat: nowSeconds,
-    exp: nowSeconds + SESSION_DURATION_SECONDS,
+    lastActivity: nowSeconds,
+    exp: nowSeconds + timeoutSeconds,
   };
 
   const payloadB64 = toBase64Url(textEncoder.encode(JSON.stringify(payload)));
@@ -120,9 +123,17 @@ export async function verifySessionToken(
       return null;
     }
 
+    const lastActivity =
+      typeof parsed.lastActivity === 'number' ? parsed.lastActivity : parsed.iat;
+
+    if (nowSeconds - lastActivity >= INACTIVITY_TIMEOUT_SECONDS) {
+      return null;
+    }
+
     return {
       sub: parsed.sub,
       iat: parsed.iat,
+      lastActivity,
       exp: parsed.exp,
     };
   } catch {
@@ -132,10 +143,10 @@ export async function verifySessionToken(
 
 export function shouldUseSecureCookie(request: Request): boolean {
   const forwardedProto = request.headers.get('x-forwarded-proto');
-  if (forwardedProto) {
-    return forwardedProto.split(',')[0].trim().toLowerCase() === 'https';
-  }
-  if (request.url.startsWith('https://')) {
+  const proto = forwardedProto
+    ? forwardedProto.split(',')[0].trim().toLowerCase()
+    : '';
+  if (proto === 'https' || request.url.startsWith('https://')) {
     return true;
   }
   if (process.env.VERCEL === '1') {
@@ -146,19 +157,28 @@ export function shouldUseSecureCookie(request: Request): boolean {
     host.startsWith('localhost') ||
     host.startsWith('127.0.0.1') ||
     host.startsWith('[::1]');
-  return process.env.NODE_ENV === 'production' && !isLocal;
+  return isLocal || process.env.NODE_ENV === 'production';
 }
 
+/**
+ * Returns cookie attributes for a browser session cookie with NO Max-Age or Expires.
+ * Pass isLogout = true only when deleting the cookie on sign-out or expiry.
+ */
 export function createSessionCookieAttributes(
   request: Request,
-  maxAge: number = SESSION_DURATION_SECONDS
+  isLogout: boolean = false
 ) {
-  return {
+  const base = {
     name: SESSION_COOKIE_NAME,
     httpOnly: true,
-    sameSite: 'lax' as const,
+    sameSite: 'strict' as const,
     secure: shouldUseSecureCookie(request),
     path: '/',
-    maxAge,
   };
+
+  if (isLogout) {
+    return { ...base, maxAge: 0 };
+  }
+
+  return base;
 }

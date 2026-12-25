@@ -243,11 +243,11 @@ export function ClientForm({
         if (data.fieldErrors) {
           setFieldErrors(data.fieldErrors);
         }
-        setFormError(data.error || 'Could not save client. Please try again.');
+        setFormError(data.error || "Couldn't save. Please try again.");
         showToast({
           variant: 'error',
-          title: 'Save failed',
-          description: data.error || 'Please check your input and try again.',
+          title: "Couldn't save",
+          description: data.error || 'Please try again.',
         });
         setSubmitting(false);
         return;
@@ -257,12 +257,12 @@ export function ClientForm({
         variant: 'success',
         title:
           mode === 'create'
-            ? `${data.client.fullName} registered (${data.client.id})`
+            ? `${data.client.fullName} added (${data.client.id})`
             : `Updated ${data.client.fullName}`,
         description:
           mode === 'create'
-            ? 'Saved securely to your private GitHub repository.'
-            : 'Profile and payment details updated.',
+            ? 'Client saved.'
+            : 'Details updated.',
       });
 
       if (onSaved) {
@@ -272,9 +272,7 @@ export function ClientForm({
         router.refresh();
       }
     } catch {
-      setFormError(
-        'Network error while saving to the server. No changes were lost—please try again.'
-      );
+      setFormError("Couldn't save. Check your connection and try again.");
       setSubmitting(false);
     }
   }
@@ -484,7 +482,7 @@ export function ClientForm({
           </h2>
           <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
             <Info className="h-3.5 w-3.5 text-teal-300/80" />
-            Dates calculated in Asia/Kolkata (IST)
+            End date updates automatically
           </span>
         </div>
 

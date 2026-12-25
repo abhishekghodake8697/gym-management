@@ -1,4 +1,5 @@
 import React from 'react';
+import { TabSessionGate } from '@/components/auth/TabSessionGate';
 import { Navbar } from '@/components/layout/Navbar';
 import { ScrollResetContainer } from '@/components/layout/ScrollResetContainer';
 import { requirePageSession } from '@/lib/auth/server-guard';
@@ -15,19 +16,21 @@ export default async function ProtectedLayout({
   const gymName = getGymName();
 
   return (
-    <div
-      className="box-border flex h-[100dvh] flex-col overflow-hidden"
-      style={{
-        paddingBlock: 'var(--page-gap)',
-        gap: 'clamp(12px, 2vh, 20px)',
-      }}
-    >
-      <Navbar gymName={gymName} />
-      <ScrollResetContainer>
-        <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          {children}
-        </main>
-      </ScrollResetContainer>
-    </div>
+    <TabSessionGate>
+      <div
+        className="box-border flex h-[100dvh] flex-col overflow-hidden"
+        style={{
+          paddingBlock: 'var(--page-gap)',
+          gap: 'clamp(12px, 2vh, 20px)',
+        }}
+      >
+        <Navbar gymName={gymName} />
+        <ScrollResetContainer>
+          <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+            {children}
+          </main>
+        </ScrollResetContainer>
+      </div>
+    </TabSessionGate>
   );
 }

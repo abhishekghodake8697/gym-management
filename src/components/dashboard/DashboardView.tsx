@@ -78,13 +78,15 @@ export function DashboardView({
         error?: string;
       };
       if (!res.ok || !data.clients || !data.summary) {
-        throw new Error(data.error || 'Unable to load dashboard data.');
+        throw new Error(data.error || "Couldn't load clients. Please try again.");
       }
       setClients(data.clients);
       setTodayIST(data.summary.todayIST);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : 'Unable to refresh dashboard.'
+        err instanceof Error
+          ? err.message
+          : "Couldn't refresh clients. Please try again."
       );
     } finally {
       setRefreshing(false);
@@ -130,7 +132,7 @@ export function DashboardView({
             Dashboard
           </h1>
           <p className="mt-0.5 text-xs text-slate-400">
-            Floor status for {formatDisplayDate(summary.todayIST)} (IST)
+            Today · {formatDisplayDate(summary.todayIST)}
           </p>
         </div>
 
@@ -150,7 +152,7 @@ export function DashboardView({
             <RefreshCw
               className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`}
             />
-            {refreshing ? 'Syncing...' : 'Refresh'}
+            {refreshing ? 'Refreshing...' : 'Refresh'}
           </button>
           <Link
             href="/clients/new"
@@ -164,7 +166,7 @@ export function DashboardView({
 
       {error ? (
         <GlassErrorState
-          title="Could not load gym records from GitHub"
+          title="Couldn't load clients"
           message={error}
           onRetry={refreshData}
         />

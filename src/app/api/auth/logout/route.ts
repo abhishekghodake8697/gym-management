@@ -5,15 +5,10 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   const response = NextResponse.json({ ok: true });
-  const cookieAttrs = createSessionCookieAttributes(request, 0);
+  const cookieAttrs = createSessionCookieAttributes(request, true);
 
-  response.cookies.set(cookieAttrs.name, '', {
-    httpOnly: cookieAttrs.httpOnly,
-    sameSite: cookieAttrs.sameSite,
-    secure: cookieAttrs.secure,
-    path: cookieAttrs.path,
-    maxAge: 0,
-  });
+  response.cookies.set(cookieAttrs.name, '', cookieAttrs);
+  response.headers.set('Cache-Control', 'no-store');
 
   return response;
 }

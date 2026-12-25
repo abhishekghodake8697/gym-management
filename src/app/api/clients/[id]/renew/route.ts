@@ -10,11 +10,8 @@ import {
   extractZodFieldErrors,
   renewClientSchema,
 } from '@/lib/domain/schemas';
-import {
-  mutateClientStore,
-  StorageConfigError,
-  StorageOperationError,
-} from '@/lib/storage/github-repo';
+import { logServerError } from '@/lib/server/error-log';
+import { mutateClientStore } from '@/lib/storage/github-repo';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,7 +34,7 @@ export async function POST(
         {
           error:
             parsed.error.issues[0]?.message ||
-            'Invalid renewal details provided.',
+            'Please check the renewal details.',
           fieldErrors: extractZodFieldErrors(parsed.error.issues),
         },
         { status: 400 }
@@ -53,12 +50,13 @@ export async function POST(
           result: renewed.client,
         };
       },
-      `Renew membership ${id} (${parsed.data.plan})`
+      `Renew membership ${id}`
     );
 
-    return NextResponse.json({
-      client: enrichClient(result, todayIST),
-    });
+    return NextResponse.json(
+      { client: enrichClient(result, todayIST) },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (err) {
     if (err instanceof DomainError) {
       return NextResponse.json(
@@ -66,17 +64,10 @@ export async function POST(
         { status: err.statusCode }
       );
     }
-    if (err instanceof StorageConfigError) {
-      return NextResponse.json({ error: err.message }, { status: 500 });
-    }
-    if (err instanceof StorageOperationError) {
-      return NextResponse.json(
-        { error: err.message },
-        { status: err.statusCode }
-      );
-    }
-    const message =
-      err instanceof Error ? err.message : 'Failed to renew membership.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    logServerError('POST /api/clients/[id]/renew', err);
+    return NextResponse.json(
+      { error: "Couldn't save. Please try again." },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 }

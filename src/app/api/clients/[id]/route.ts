@@ -11,34 +11,30 @@ import {
   clientPayloadSchema,
   extractZodFieldErrors,
 } from '@/lib/domain/schemas';
+import { logServerError } from '@/lib/server/error-log';
 import {
   mutateClientStore,
   readClientStore,
-  StorageConfigError,
-  StorageOperationError,
 } from '@/lib/storage/github-repo';
 
 export const dynamic = 'force-dynamic';
 
-function handleRouteError(err: unknown): NextResponse {
+function handleRouteError(
+  context: string,
+  err: unknown,
+  fallbackMessage: string
+): NextResponse {
   if (err instanceof DomainError) {
     return NextResponse.json(
       { error: err.message },
       { status: err.statusCode }
     );
   }
-  if (err instanceof StorageConfigError) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
-  }
-  if (err instanceof StorageOperationError) {
-    return NextResponse.json(
-      { error: err.message },
-      { status: err.statusCode }
-    );
-  }
-  const message =
-    err instanceof Error ? err.message : 'Unexpected server error.';
-  return NextResponse.json({ error: message }, { status: 500 });
+  logServerError(context, err);
+  return NextResponse.json(
+    { error: fallbackMessage },
+    { status: 500, headers: { 'Cache-Control': 'no-store' } }
+  );
 }
 
 export async function GET(
@@ -57,7 +53,7 @@ export async function GET(
 
     if (!found) {
       return NextResponse.json(
-        { error: `Client ${id} was not found.` },
+        { error: 'Client not found.' },
         { status: 404 }
       );
     }
@@ -68,7 +64,11 @@ export async function GET(
       { headers: { 'Cache-Control': 'no-store' } }
     );
   } catch (err) {
-    return handleRouteError(err);
+    return handleRouteError(
+      'GET /api/clients/[id]',
+      err,
+      "Couldn't load client details. Please try again."
+    );
   }
 }
 
@@ -108,14 +108,19 @@ export async function PATCH(
           result: updated.client,
         };
       },
-      `Update client ${id} (${parsed.data.fullName.trim()})`
+      `Update client ${id}`
     );
 
-    return NextResponse.json({
-      client: enrichClient(result, todayIST),
-    });
+    return NextResponse.json(
+      { client: enrichClient(result, todayIST) },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (err) {
-    return handleRouteError(err);
+    return handleRouteError(
+      'PATCH /api/clients/[id]',
+      err,
+      "Couldn't save. Please try again."
+    );
   }
 }
 
@@ -141,11 +146,15 @@ export async function DELETE(
       `Delete client ${id}`
     );
 
-    return NextResponse.json({
-      ok: true,
-      deletedId: result.id,
-    });
+    return NextResponse.json(
+      { ok: true, deletedId: result.id },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (err) {
-    return handleRouteError(err);
+    return handleRouteError(
+      'DELETE /api/clients/[id]',
+      err,
+      "Couldn't remove client. Please try again."
+    );
   }
 }

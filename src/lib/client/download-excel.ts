@@ -36,7 +36,9 @@ export async function downloadExcelFile(
     const errData = (await res.json().catch(() => ({}))) as {
       error?: string;
     };
-    throw new Error(errData.error || 'Failed to generate Excel export.');
+    throw new Error(
+      errData.error || "Couldn't prepare the Excel file. Please try again."
+    );
   }
 
   const blob = await res.blob();

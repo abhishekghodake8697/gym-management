@@ -10,11 +10,8 @@ import {
 import { PLAN_OPTIONS } from '@/lib/domain/constants';
 import { generateClientsWorkbookBuffer } from '@/lib/domain/excel';
 import type { ClientWithStatus, MembershipPlan } from '@/lib/domain/types';
-import {
-  readClientStore,
-  StorageConfigError,
-  StorageOperationError,
-} from '@/lib/storage/github-repo';
+import { logServerError } from '@/lib/server/error-log';
+import { readClientStore } from '@/lib/storage/github-repo';
 
 export const dynamic = 'force-dynamic';
 
@@ -73,7 +70,7 @@ export async function GET(request: NextRequest) {
       const target = store.clients.find((c) => c.id === clientId);
       if (!target) {
         return NextResponse.json(
-          { error: `Client ${clientId} was not found.` },
+          { error: 'Client not found.' },
           { status: 404 }
         );
       }
@@ -154,17 +151,10 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (err) {
-    if (err instanceof StorageConfigError) {
-      return NextResponse.json({ error: err.message }, { status: 500 });
-    }
-    if (err instanceof StorageOperationError) {
-      return NextResponse.json(
-        { error: err.message },
-        { status: err.statusCode }
-      );
-    }
-    const message =
-      err instanceof Error ? err.message : 'Failed to generate Excel export.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    logServerError('GET /api/export', err);
+    return NextResponse.json(
+      { error: "Couldn't prepare the Excel file. Please try again." },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 }

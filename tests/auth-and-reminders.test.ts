@@ -1,11 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { INACTIVITY_TIMEOUT_SECONDS } from '@/lib/auth/config';
 import { verifyManagerCredentials } from '@/lib/auth/password';
 import {
   checkLoginRateLimit,
   recordFailedLogin,
   resetLoginRateLimit,
 } from '@/lib/auth/rate-limit';
-import { signSessionToken, verifySessionToken } from '@/lib/auth/session';
+import {
+  createSessionCookieAttributes,
+  signSessionToken,
+  verifySessionToken,
+} from '@/lib/auth/session';
 import {
   buildReminderEmailContent,
   buildWhatsAppReminderUrl,
@@ -28,21 +33,44 @@ describe('Auth Session Signing, Rate Limiting & Reminders', () => {
     }
   });
 
-  it('signs and verifies an 8-hour session token and rejects tampered or expired tokens', async () => {
+  it('signs and verifies a 15-minute idle session token and builds session-only Secure SameSite=Strict cookie attributes', async () => {
+    expect(INACTIVITY_TIMEOUT_SECONDS).toBe(15 * 60);
     const now = 1_766_680_000;
     const { token, expiresAt } = await signSessionToken('admin', now);
-    expect(expiresAt).toBe(now + 8 * 3600);
+    expect(expiresAt).toBe(now + 15 * 60);
 
     const verified = await verifySessionToken(token, now + 60);
     expect(verified?.sub).toBe('admin');
 
-    // Expired after 8 hours
-    const expired = await verifySessionToken(token, now + 8 * 3600 + 1);
+    // Rejected after 15 minutes of inactivity
+    const expired = await verifySessionToken(token, now + 15 * 60 + 1);
     expect(expired).toBeNull();
 
     // Tampered token rejected
     const tampered = `${token.slice(0, -2)}xx`;
     expect(await verifySessionToken(tampered, now + 60)).toBeNull();
+
+    const fakeReq = new Request('https://tungsten.example.com/api/auth/login');
+    const loginCookie = createSessionCookieAttributes(fakeReq, false);
+    expect(loginCookie).toEqual({
+      name: 'gym_desk_session',
+      httpOnly: true,
+      sameSite: 'strict',
+      secure: true,
+      path: '/',
+    });
+    expect('maxAge' in loginCookie).toBe(false);
+    expect('expires' in loginCookie).toBe(false);
+
+    const logoutCookie = createSessionCookieAttributes(fakeReq, true);
+    expect(logoutCookie).toEqual({
+      name: 'gym_desk_session',
+      httpOnly: true,
+      sameSite: 'strict',
+      secure: true,
+      path: '/',
+      maxAge: 0,
+    });
   });
 
   it('rate limits repeated failed login attempts and resets on success', () => {

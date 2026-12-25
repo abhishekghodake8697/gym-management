@@ -175,7 +175,7 @@ export async function generateClientsWorkbookBuffer(
   // Add a subtle metadata footer row separated by a blank row
   sheet.addRow([]);
   const metaRow = sheet.addRow([
-    escapeSpreadsheetValue(`Generated (IST): ${todayIST}`),
+    escapeSpreadsheetValue(`Exported on: ${formatDisplayDate(todayIST)}`),
     escapeSpreadsheetValue(`Total exported: ${clients.length}`),
   ]);
   metaRow.font = { italic: true, color: { argb: 'FF64748B' } };

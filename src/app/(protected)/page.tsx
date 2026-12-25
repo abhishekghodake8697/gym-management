@@ -7,6 +7,7 @@ import {
 } from '@/lib/domain/clients-service';
 import { getGymName } from '@/lib/domain/reminders';
 import type { ClientWithStatus, DashboardSummary } from '@/lib/domain/types';
+import { logServerError } from '@/lib/server/error-log';
 import { readClientStore } from '@/lib/storage/github-repo';
 
 export const dynamic = 'force-dynamic';
@@ -33,10 +34,8 @@ export default async function DashboardPage() {
     clients = enrichClients(store.clients, todayIST);
     summary = computeDashboardSummary(store.clients, todayIST);
   } catch (err) {
-    loadError =
-      err instanceof Error
-        ? err.message
-        : 'Unable to fetch data from GitHub storage.';
+    logServerError('DashboardPage load', err);
+    loadError = "Couldn't load clients. Please try again.";
   }
 
   return (

@@ -12,6 +12,7 @@ import {
   signSessionToken,
 } from '@/lib/auth/session';
 import { loginSchema } from '@/lib/domain/schemas';
+import { logServerError } from '@/lib/server/error-log';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message || 'Invalid credentials payload.' },
+        { error: parsed.error.issues[0]?.message || 'Enter your username and password.' },
         { status: 400 }
       );
     }
@@ -39,7 +40,7 @@ export async function POST(request: NextRequest) {
       const minutes = Math.ceil(limit.retryAfterSeconds / 60);
       return NextResponse.json(
         {
-          error: `Too many failed login attempts. Try again in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.`,
+          error: `Too many failed sign-in attempts. Try again in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.`,
         },
         {
           status: 429,
@@ -57,7 +58,7 @@ export async function POST(request: NextRequest) {
         const minutes = Math.ceil(status.retryAfterSeconds / 60);
         return NextResponse.json(
           {
-            error: `Too many failed login attempts. Sign-in is temporarily locked for ${minutes} minutes.`,
+            error: `Too many failed sign-in attempts. Try again in ${minutes} minutes.`,
           },
           {
             status: 429,
@@ -68,37 +69,33 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json(
         {
-          error: `Invalid username or password. ${status.remainingAttempts} ${status.remainingAttempts === 1 ? 'attempt' : 'attempts'} remaining before temporary lockout.`,
+          error: `Incorrect username or password. ${status.remainingAttempts} ${status.remainingAttempts === 1 ? 'attempt' : 'attempts'} remaining.`,
         },
         { status: 401 }
       );
     }
 
     resetLoginRateLimit(ip, username);
-    const { token, expiresAt } = await signSessionToken(username);
+    const { token } = await signSessionToken(username);
 
     const response = NextResponse.json({
       ok: true,
       username,
-      expiresAt,
     });
 
-    const cookieAttrs = createSessionCookieAttributes(request);
-    response.cookies.set(cookieAttrs.name, token, {
-      httpOnly: cookieAttrs.httpOnly,
-      sameSite: cookieAttrs.sameSite,
-      secure: cookieAttrs.secure,
-      path: cookieAttrs.path,
-      maxAge: cookieAttrs.maxAge,
-    });
+    const cookieAttrs = createSessionCookieAttributes(request, false);
+    response.cookies.set(cookieAttrs.name, token, cookieAttrs);
+    response.headers.set('Cache-Control', 'no-store');
 
     return response;
   } catch (err) {
     if (err instanceof AuthConfigError) {
-      return NextResponse.json({ error: err.message }, { status: 500 });
+      logServerError('Auth configuration error during login', err);
+    } else {
+      logServerError('Unexpected error during login', err);
     }
     return NextResponse.json(
-      { error: 'Unexpected error during sign in. Please try again.' },
+      { error: "Couldn't sign in right now. Please try again." },
       { status: 500 }
     );
   }

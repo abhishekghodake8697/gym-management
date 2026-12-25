@@ -10,6 +10,7 @@ import { getTodayIST } from '@/lib/dates/ist';
 import { enrichClients } from '@/lib/domain/clients-service';
 import { getGymName } from '@/lib/domain/reminders';
 import type { ClientWithStatus } from '@/lib/domain/types';
+import { logServerError } from '@/lib/server/error-log';
 import { readClientStore } from '@/lib/storage/github-repo';
 
 export const dynamic = 'force-dynamic';
@@ -44,10 +45,8 @@ export default async function AllClientsPage({
     const { store } = await readClientStore();
     clients = enrichClients(store.clients, todayIST);
   } catch (err) {
-    loadError =
-      err instanceof Error
-        ? err.message
-        : 'Unable to load clients from GitHub storage.';
+    logServerError('AllClientsPage load', err);
+    loadError = "Couldn't load clients. Please try again.";
   }
 
   return (

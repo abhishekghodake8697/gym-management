@@ -9,9 +9,12 @@ export async function GET() {
     return auth.errorResponse;
   }
 
-  return NextResponse.json({
-    authenticated: true,
-    username: auth.session.sub,
-    expiresAt: auth.session.exp,
-  });
+  return NextResponse.json(
+    {
+      authenticated: true,
+      username: auth.session.sub,
+      expiresAt: auth.session.exp,
+    },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
 }

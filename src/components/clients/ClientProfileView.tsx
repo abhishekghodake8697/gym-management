@@ -78,19 +78,18 @@ export function ClientProfileView({
         showToast({
           variant: 'success',
           title: 'WhatsApp reminder opened',
-          description: `Recorded reminder timestamp for ${data.client.fullName}.`,
+          description: `Reminder date updated for ${data.client.fullName}.`,
         });
       } else {
         showToast({
           variant: 'warning',
-          title: 'Opened WhatsApp, but failed to record timestamp',
-          description: data.error || 'Could not update last reminded date.',
+          title: "Opened WhatsApp, couldn't update reminder date",
         });
       }
     } catch {
       showToast({
         variant: 'warning',
-        title: 'Opened WhatsApp, but could not save reminder timestamp',
+        title: "Opened WhatsApp, couldn't update reminder date",
       });
     } finally {
       setRecordingWa(false);
@@ -124,9 +123,8 @@ export function ClientProfileView({
       if (!res.ok || !data.client) {
         showToast({
           variant: 'error',
-          title: 'Email reminder failed',
-          description:
-            data.error || 'Check SMTP configuration and email address.',
+          title: "Couldn't send email",
+          description: data.error || 'Please try again.',
         });
         setSendingEmail(false);
         return;
@@ -136,12 +134,13 @@ export function ClientProfileView({
       showToast({
         variant: 'success',
         title: `Email sent to ${data.client.email}`,
-        description: 'Reminder logged in client history.',
+        description: 'Reminder recorded.',
       });
     } catch {
       showToast({
         variant: 'error',
-        title: 'Network error while sending email reminder',
+        title: "Couldn't send email",
+        description: 'Check your connection and try again.',
       });
     } finally {
       setSendingEmail(false);
@@ -158,8 +157,8 @@ export function ClientProfileView({
       if (!res.ok) {
         showToast({
           variant: 'error',
-          title: 'Delete failed',
-          description: data.error || 'Unable to delete client record.',
+          title: "Couldn't remove client",
+          description: data.error || 'Please try again.',
         });
         setDeleting(false);
         return;
@@ -167,15 +166,15 @@ export function ClientProfileView({
 
       showToast({
         variant: 'success',
-        title: `Deleted ${client.fullName} (${client.id})`,
-        description: 'Removed from your private GitHub repository.',
+        title: 'Client removed',
       });
       router.push('/clients');
       router.refresh();
     } catch {
       showToast({
         variant: 'error',
-        title: 'Network error while deleting client',
+        title: "Couldn't remove client",
+        description: 'Check your connection and try again.',
       });
       setDeleting(false);
     }
@@ -503,9 +502,9 @@ export function ClientProfileView({
 
       <ConfirmDialog
         open={deleteDialogOpen}
-        title={`Delete ${client.fullName}?`}
-        description={`This will permanently remove ${client.fullName} (${client.id}) along with their membership and payment history from your private GitHub repository. This action cannot be undone.`}
-        confirmLabel="Delete client"
+        title={`Remove ${client.fullName} from the client list?`}
+        description="This also removes their membership and payment history."
+        confirmLabel="Remove"
         loading={deleting}
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeleteDialogOpen(false)}

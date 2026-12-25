@@ -4,7 +4,7 @@ A production-ready, private floor-management web application for gym managers, r
 
 ## Key Features
 
-- **Floor-manager authentication**: Single-manager login (`MANAGER_USERNAME` + `MANAGER_PASSWORD_HASH` bcrypt hash), brute-force login rate limiting, signed HTTP-only 8-hour session cookies, server-side verification on every page and API route, and logout.
+- **Floor-manager authentication**: Single-manager login (`MANAGER_USERNAME` + `MANAGER_PASSWORD` or `MANAGER_PASSWORD_HASH`), brute-force login rate limiting, signed HTTP-only `Secure` `SameSite=Strict` session cookies (no `Max-Age`/`Expires`), per-tab `sessionStorage` verification, automatic 15-minute inactivity sign-out enforced on the server, strict `no-store` headers, and logout.
 - **Database-free GitHub JSON storage**: Reads and writes `data/clients.json` in a separate private GitHub repository using a fine-grained PAT (`GITHUB_TOKEN`) that never leaves the server. Uses file blob SHA optimistic concurrency with automatic refetch and retry on conflicts.
 - **IST-accurate date & renewal engine**: Every date calculation (`joinDate`, `startDate`, `endDate`, `daysRemaining`, renewal extension) runs in `Asia/Kolkata` (`IST`). Active renewals extend from the day after the current end date; expired renewals start from today.
 - **6 dedicated screens**:

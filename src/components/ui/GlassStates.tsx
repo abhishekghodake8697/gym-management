@@ -53,7 +53,7 @@ export function GlassEmptyState({
 }
 
 export function GlassErrorState({
-  title = 'Unable to load data',
+  title = "Couldn't load data",
   message,
   onRetry,
 }: {

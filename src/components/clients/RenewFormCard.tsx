@@ -139,9 +139,9 @@ export function RenewFormCard({
 
       if (!res.ok || !data.client) {
         if (data.fieldErrors) setFieldErrors(data.fieldErrors);
-        const msg = data.error || 'Renewal failed. Please try again.';
+        const msg = data.error || "Couldn't save. Please try again.";
         setError(msg);
-        showToast({ variant: 'error', title: 'Renewal failed', description: msg });
+        showToast({ variant: 'error', title: "Couldn't save", description: msg });
         setSubmitting(false);
         return;
       }
@@ -155,7 +155,7 @@ export function RenewFormCard({
       setSubmitting(false);
       onRenewed(data.client);
     } catch {
-      setError('Network error while renewing membership. Please try again.');
+      setError("Couldn't save. Check your connection and try again.");
       setSubmitting(false);
     }
   }

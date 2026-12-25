@@ -275,7 +275,7 @@ export function ClientsTable({
         showToast({
           variant: 'success',
           title: `WhatsApp opened for ${client.fullName}`,
-          description: 'Last reminded timestamp updated.',
+          description: 'Reminder date updated.',
         });
       }
     } catch {
@@ -309,8 +309,8 @@ export function ClientsTable({
       if (!res.ok || !data.client) {
         showToast({
           variant: 'error',
-          title: 'Failed to send email reminder',
-          description: data.error || 'Check SMTP configuration and email address.',
+          title: "Couldn't send email",
+          description: data.error || 'Please try again.',
         });
         return;
       }
@@ -324,7 +324,8 @@ export function ClientsTable({
     } catch {
       showToast({
         variant: 'error',
-        title: 'Network error while sending email reminder',
+        title: "Couldn't send email",
+        description: 'Check your connection and try again.',
       });
     }
   }
@@ -341,8 +342,8 @@ export function ClientsTable({
       if (!res.ok) {
         showToast({
           variant: 'error',
-          title: 'Delete failed',
-          description: data.error || 'Unable to delete client record.',
+          title: "Couldn't remove client",
+          description: data.error || 'Please try again.',
         });
         setDeleting(false);
         return;
@@ -356,13 +357,14 @@ export function ClientsTable({
       }
       showToast({
         variant: 'success',
-        title: `Deleted ${deleteTarget.fullName} (${deletedId})`,
+        title: 'Client removed',
       });
       setDeleteTarget(null);
     } catch {
       showToast({
         variant: 'error',
-        title: 'Network error while deleting client',
+        title: "Couldn't remove client",
+        description: 'Check your connection and try again.',
       });
     } finally {
       setDeleting(false);
@@ -713,13 +715,13 @@ export function ClientsTable({
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title={deleteTarget ? `Delete ${deleteTarget.fullName}?` : 'Delete client'}
-        description={
+        title={
           deleteTarget
-            ? `This will permanently remove ${deleteTarget.fullName} (${deleteTarget.id}) along with their membership and payment history from your private GitHub repository.`
-            : ''
+            ? `Remove ${deleteTarget.fullName} from the client list?`
+            : 'Remove client'
         }
-        confirmLabel="Delete client"
+        description="This also removes their membership and payment history."
+        confirmLabel="Remove"
         loading={deleting}
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeleteTarget(null)}

@@ -13,34 +13,30 @@ import {
   clientPayloadSchema,
   extractZodFieldErrors,
 } from '@/lib/domain/schemas';
+import { logServerError } from '@/lib/server/error-log';
 import {
   mutateClientStore,
   readClientStore,
-  StorageConfigError,
-  StorageOperationError,
 } from '@/lib/storage/github-repo';
 
 export const dynamic = 'force-dynamic';
 
-function handleApiError(err: unknown): NextResponse {
+function handleApiError(
+  context: string,
+  err: unknown,
+  fallbackMessage: string
+): NextResponse {
   if (err instanceof DomainError) {
     return NextResponse.json(
       { error: err.message },
       { status: err.statusCode }
     );
   }
-  if (err instanceof StorageConfigError) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
-  }
-  if (err instanceof StorageOperationError) {
-    return NextResponse.json(
-      { error: err.message },
-      { status: err.statusCode }
-    );
-  }
-  const message =
-    err instanceof Error ? err.message : 'Unexpected server error.';
-  return NextResponse.json({ error: message }, { status: 500 });
+  logServerError(context, err);
+  return NextResponse.json(
+    { error: fallbackMessage },
+    { status: 500, headers: { 'Cache-Control': 'no-store' } }
+  );
 }
 
 export async function GET(request: NextRequest) {
@@ -81,7 +77,11 @@ export async function GET(request: NextRequest) {
       { headers: { 'Cache-Control': 'no-store' } }
     );
   } catch (err) {
-    return handleApiError(err);
+    return handleApiError(
+      'GET /api/clients',
+      err,
+      "Couldn't load clients. Please try again."
+    );
   }
 }
 
@@ -132,9 +132,13 @@ export async function POST(request: NextRequest) {
         client: enrichClient(result, todayIST),
         duplicatePhoneMatches: duplicateMatches,
       },
-      { status: 201 }
+      { status: 201, headers: { 'Cache-Control': 'no-store' } }
     );
   } catch (err) {
-    return handleApiError(err);
+    return handleApiError(
+      'POST /api/clients',
+      err,
+      "Couldn't save. Please try again."
+    );
   }
 }

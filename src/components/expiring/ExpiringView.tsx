@@ -73,15 +73,15 @@ export function ExpiringView({
 
       showToast({
         variant: 'success',
-        title: 'Excel file downloaded',
-        description: `Exported ${filteredList.length} ${filteredList.length === 1 ? 'client' : 'clients'} cleanly.`,
+        title: 'Excel downloaded',
+        description: `Exported ${filteredList.length} ${filteredList.length === 1 ? 'client' : 'clients'}.`,
       });
     } catch (err) {
       showToast({
         variant: 'error',
-        title: 'Excel export failed',
+        title: "Couldn't export Excel",
         description:
-          err instanceof Error ? err.message : 'Unable to export spreadsheet.',
+          err instanceof Error ? err.message : 'Please try again.',
       });
     } finally {
       setExporting(false);
@@ -112,7 +112,7 @@ export function ExpiringView({
         showToast({
           variant: 'success',
           title: `WhatsApp opened for ${client.fullName}`,
-          description: 'Last reminded timestamp updated.',
+          description: 'Reminder date updated.',
         });
       }
     } catch {
@@ -149,9 +149,8 @@ export function ExpiringView({
       if (!res.ok || !data.client) {
         showToast({
           variant: 'error',
-          title: 'Failed to send email',
-          description:
-            data.error || 'Verify SMTP credentials and recipient email.',
+          title: "Couldn't send email",
+          description: data.error || 'Please try again.',
         });
         return;
       }
@@ -161,13 +160,14 @@ export function ExpiringView({
       );
       showToast({
         variant: 'success',
-        title: `Reminder emailed to ${client.fullName}`,
+        title: `Email sent to ${client.fullName}`,
         description: data.client.email,
       });
     } catch {
       showToast({
         variant: 'error',
-        title: 'Network error while sending email reminder',
+        title: "Couldn't send email",
+        description: 'Check your connection and try again.',
       });
     } finally {
       setSendingEmailId(null);
@@ -191,7 +191,7 @@ export function ExpiringView({
             Expiring soon
           </h1>
           <p className="mt-0.5 text-xs text-slate-400">
-            Memberships sorted by urgency in IST · {counts['60']} expiring within 60 days
+            Memberships sorted by days remaining · {counts['60']} expiring within 60 days
           </p>
         </div>
 

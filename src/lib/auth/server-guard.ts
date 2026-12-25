@@ -29,8 +29,8 @@ export async function requireApiSession(): Promise<
   if (!session) {
     return {
       errorResponse: NextResponse.json(
-        { error: 'Authentication required. Please sign in again.' },
-        { status: 401 }
+        { error: 'Please sign in to continue.' },
+        { status: 401, headers: { 'Cache-Control': 'no-store' } }
       ),
     };
   }

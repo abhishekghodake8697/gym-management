@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Download, Menu, Plus, X } from 'lucide-react';
 import { useToast } from '@/components/layout/ToastProvider';
@@ -9,11 +9,11 @@ import {
   type ActionMenuItem,
   GlassActionMenu,
 } from '@/components/ui/GlassDropdown';
+import { TAB_SESSION_KEY } from '@/lib/auth/tab-session';
 import { downloadExcelFile } from '@/lib/client/download-excel';
 
 export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
   const pathname = usePathname();
-  const router = useRouter();
   const { showToast } = useToast();
   const [loggingOut, setLoggingOut] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -46,9 +46,9 @@ export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
     } catch (err) {
       showToast({
         variant: 'error',
-        title: 'Excel export failed',
+        title: "Couldn't export Excel",
         description:
-          err instanceof Error ? err.message : 'Unable to export spreadsheet.',
+          err instanceof Error ? err.message : 'Please try again.',
       });
     }
   }
@@ -89,17 +89,25 @@ export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
   async function handleLogout() {
     setLoggingOut(true);
     try {
-      const res = await fetch('/api/auth/logout', { method: 'POST' });
+      sessionStorage.removeItem(TAB_SESSION_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
+
+    try {
+      const res = await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
       if (!res.ok) {
-        throw new Error('Failed to log out cleanly');
+        throw new Error('Logout failed');
       }
-      router.push('/login');
-      router.refresh();
+      window.location.replace('/login');
     } catch {
       showToast({
         variant: 'error',
-        title: 'Logout failed',
-        description: 'Please refresh the page and try signing out again.',
+        title: "Couldn't sign out. Please try again.",
       });
       setLoggingOut(false);
     }

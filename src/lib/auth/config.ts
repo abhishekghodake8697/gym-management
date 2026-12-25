@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 
 export const SESSION_COOKIE_NAME = 'gym_desk_session';
-export const SESSION_DURATION_SECONDS = 8 * 60 * 60; // 8 hours
+export const INACTIVITY_TIMEOUT_SECONDS = 15 * 60; // 15 minutes
 
 export interface AuthConfig {
   username: string;
@@ -22,16 +22,12 @@ export function getAuthConfig(): AuthConfig {
   const plainPassword = process.env.MANAGER_PASSWORD;
 
   if (!username) {
-    throw new AuthConfigError(
-      'Server authentication is not configured: MANAGER_USERNAME is missing.'
-    );
+    throw new AuthConfigError('MANAGER_USERNAME is missing.');
   }
 
   if (passwordHash) {
     if (!/^\$2[aby]\$\d{2}\$.{53}$/.test(passwordHash)) {
-      throw new AuthConfigError(
-        'MANAGER_PASSWORD_HASH does not look like a valid bcrypt hash. Check single-quote escaping in .env.local, or use MANAGER_PASSWORD instead.'
-      );
+      throw new AuthConfigError('MANAGER_PASSWORD_HASH format is invalid.');
     }
     return { username, passwordHash };
   }
@@ -41,7 +37,7 @@ export function getAuthConfig(): AuthConfig {
   }
 
   throw new AuthConfigError(
-    'Server authentication is not configured: set MANAGER_PASSWORD (or MANAGER_PASSWORD_HASH) in .env.local.'
+    'Neither MANAGER_PASSWORD nor MANAGER_PASSWORD_HASH is set.'
   );
 }
 
@@ -51,7 +47,6 @@ export function getSessionSecret(): string {
     return explicit;
   }
 
-  // Fallback for personal/local setups that omit AUTH_SESSION_SECRET
   const username = process.env.MANAGER_USERNAME?.trim() || 'admin';
   const passMaterial =
     process.env.MANAGER_PASSWORD_HASH?.trim() ||
@@ -60,12 +55,12 @@ export function getSessionSecret(): string {
 
   if (!passMaterial) {
     throw new AuthConfigError(
-      'Set AUTH_SESSION_SECRET or MANAGER_PASSWORD in .env.local.'
+      'AUTH_SESSION_SECRET or MANAGER_PASSWORD is missing.'
     );
   }
 
   return crypto
     .createHash('sha256')
-    .update(`gym-desk-session:${username}:${passMaterial}`)
+    .update(`tungsten-fitness-session:${username}:${passMaterial}`)
     .digest('hex');
 }

@@ -11,12 +11,11 @@ import {
   buildWhatsAppReminderUrl,
 } from '@/lib/domain/reminders';
 import { remindClientSchema } from '@/lib/domain/schemas';
-import { EmailConfigError, sendReminderEmail } from '@/lib/email/mailer';
+import { sendReminderEmail } from '@/lib/email/mailer';
+import { logServerError } from '@/lib/server/error-log';
 import {
   mutateClientStore,
   readClientStore,
-  StorageConfigError,
-  StorageOperationError,
 } from '@/lib/storage/github-repo';
 
 export const dynamic = 'force-dynamic';
@@ -37,7 +36,7 @@ export async function POST(
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: 'Invalid reminder channel. Use WhatsApp or Email.' },
+        { error: 'Choose WhatsApp or Email for the reminder.' },
         { status: 400 }
       );
     }
@@ -50,7 +49,7 @@ export async function POST(
       const target = store.clients.find((c) => c.id === id);
       if (!target) {
         return NextResponse.json(
-          { error: `Client ${id} was not found.` },
+          { error: 'Client not found.' },
           { status: 404 }
         );
       }
@@ -58,7 +57,8 @@ export async function POST(
       if (!target.email || !target.email.includes('@')) {
         return NextResponse.json(
           {
-            error: `${target.fullName} does not have an email address on file. Add one via Edit or use WhatsApp.`,
+            error:
+              'This client does not have an email address on file. Add one or use WhatsApp.',
           },
           { status: 400 }
         );
@@ -83,13 +83,12 @@ export async function POST(
         `Record Email reminder for ${id}`
       );
 
-      return NextResponse.json({
-        ok: true,
-        client: enrichClient(result, todayIST),
-      });
+      return NextResponse.json(
+        { ok: true, client: enrichClient(result, todayIST) },
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
     }
 
-    // WhatsApp channel: record timestamp in GitHub and return wa.me URL
     const { result } = await mutateClientStore(
       (store) => {
         const recorded = recordClientReminder(store, id, 'WhatsApp');
@@ -102,34 +101,21 @@ export async function POST(
     );
 
     const whatsappUrl = buildWhatsAppReminderUrl(result);
-    return NextResponse.json({
-      ok: true,
-      client: enrichClient(result, todayIST),
-      whatsappUrl,
-    });
+    return NextResponse.json(
+      { ok: true, client: enrichClient(result, todayIST), whatsappUrl },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (err) {
-    if (err instanceof EmailConfigError) {
-      return NextResponse.json({ error: err.message }, { status: 400 });
-    }
     if (err instanceof DomainError) {
       return NextResponse.json(
         { error: err.message },
         { status: err.statusCode }
       );
     }
-    if (err instanceof StorageConfigError) {
-      return NextResponse.json({ error: err.message }, { status: 500 });
-    }
-    if (err instanceof StorageOperationError) {
-      return NextResponse.json(
-        { error: err.message },
-        { status: err.statusCode }
-      );
-    }
-    const message =
-      err instanceof Error
-        ? `Failed to process reminder: ${err.message}`
-        : 'Failed to process reminder.';
-    return NextResponse.json({ error: message }, { status: 502 });
+    logServerError('POST /api/clients/[id]/remind', err);
+    return NextResponse.json(
+      { error: "Couldn't send the reminder. Please try again." },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 }

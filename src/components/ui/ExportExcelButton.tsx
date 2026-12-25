@@ -37,15 +37,15 @@ export function ExportExcelButton({
       const filename = await downloadExcelFile({ filter, plan, q, clientId });
       showToast({
         variant: 'success',
-        title: 'Excel file downloaded',
+        title: 'Excel downloaded',
         description: successSubtitle || filename,
       });
     } catch (err) {
       showToast({
         variant: 'error',
-        title: 'Excel export failed',
+        title: "Couldn't export Excel",
         description:
-          err instanceof Error ? err.message : 'Unable to export spreadsheet.',
+          err instanceof Error ? err.message : 'Please try again.',
       });
     } finally {
       setExporting(false);

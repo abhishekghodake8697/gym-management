@@ -4,8 +4,7 @@ import { ToastProvider } from '@/components/layout/ToastProvider';
 
 export const metadata: Metadata = {
   title: 'Tungsten Fitness — Floor Client Management',
-  description:
-    'Private floor management portal for Tungsten Fitness client registrations, renewals, and reminders.',
+  description: 'Gym client management for Tungsten Fitness.',
 };
 
 export default function RootLayout({
