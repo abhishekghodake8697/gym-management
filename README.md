@@ -1,4 +1,4 @@
-# Gym Desk — Gym Client Management Portal
+# Tungsten Fitness — Gym Client Management Portal
 
 A production-ready, private floor-management web application for gym managers, replacing pen-and-paper client registration forms. Built with Next.js App Router, TypeScript, and Tailwind CSS, backed by JSON storage in a separate **private GitHub repository** via the GitHub Contents API (`@octokit/rest`).
 
@@ -117,7 +117,7 @@ Gym Desk uses **Nodemailer** on the server to send renewal reminder emails.
    SMTP_SECURE=false
    SMTP_USER=your-gym-email@gmail.com
    SMTP_PASS=your-16-char-app-password
-   SMTP_FROM="Gym Desk <your-gym-email@gmail.com>"
+   SMTP_FROM="Tungsten Fitness <your-gym-email@gmail.com>"
    ```
 
 *(You can also use Resend SMTP, Brevo, Zoho Mail, Postmark, or Amazon SES by adjusting `SMTP_HOST`, `SMTP_PORT`, and `SMTP_SECURE`.)*

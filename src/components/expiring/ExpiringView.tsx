@@ -82,7 +82,7 @@ export function ExpiringView({
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = `gym-desk-${activeTab === 'expired' ? 'already-expired' : `expiring-${activeTab}d`}-${todayIST}.xlsx`;
+      anchor.download = `tungsten-fitness-${activeTab === 'expired' ? 'already-expired' : `expiring-${activeTab}d`}-${todayIST}.xlsx`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();

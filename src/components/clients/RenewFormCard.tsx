@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { Calendar, CheckCircle2, Info } from 'lucide-react';
 import { useToast } from '@/components/layout/ToastProvider';
+import { GlassSelect } from '@/components/ui/GlassDropdown';
 import {
   calculateRenewalDates,
   formatDisplayDate,
@@ -12,8 +13,8 @@ import {
 } from '@/lib/dates/ist';
 import {
   DEFAULT_PLAN_FEES,
-  PAYMENT_MODE_OPTIONS,
-  PLAN_OPTIONS,
+  PAYMENT_MODE_DROPDOWN_OPTIONS,
+  PLAN_DROPDOWN_OPTIONS,
 } from '@/lib/domain/constants';
 import { extractZodFieldErrors, renewClientSchema } from '@/lib/domain/schemas';
 import type {
@@ -189,20 +190,15 @@ export function RenewFormCard({
             htmlFor={`renew-plan-${client.id}`}
             className="mb-1.5 block text-xs font-medium text-slate-300"
           >
-            Plan
+            Membership plan
           </label>
-          <select
+          <GlassSelect
             id={`renew-plan-${client.id}`}
+            ariaLabel="Membership plan"
             value={plan}
-            onChange={(e) => handlePlanChange(e.target.value as MembershipPlan)}
-            className="glass-input px-3.5 py-2.5 text-sm"
-          >
-            {PLAN_OPTIONS.map((opt) => (
-              <option key={opt} value={opt} className="bg-slate-900">
-                {opt}
-              </option>
-            ))}
-          </select>
+            options={PLAN_DROPDOWN_OPTIONS}
+            onChange={(val) => handlePlanChange(val)}
+          />
         </div>
 
         {plan === 'Custom' ? (
@@ -288,18 +284,13 @@ export function RenewFormCard({
           >
             Payment mode
           </label>
-          <select
+          <GlassSelect
             id={`renew-mode-${client.id}`}
+            ariaLabel="Payment mode"
             value={paymentMode}
-            onChange={(e) => setPaymentMode(e.target.value as PaymentMode)}
-            className="glass-input px-3.5 py-2.5 text-sm"
-          >
-            {PAYMENT_MODE_OPTIONS.map((opt) => (
-              <option key={opt} value={opt} className="bg-slate-900">
-                {opt}
-              </option>
-            ))}
-          </select>
+            options={PAYMENT_MODE_DROPDOWN_OPTIONS}
+            onChange={(val) => setPaymentMode(val)}
+          />
         </div>
 
         <div>

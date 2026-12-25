@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';
 import { useToast } from '@/components/layout/ToastProvider';
+import { GlassSelect } from '@/components/ui/GlassDropdown';
 import {
   calculatePlanEndDate,
   formatINR,
@@ -12,9 +13,9 @@ import {
 } from '@/lib/dates/ist';
 import {
   DEFAULT_PLAN_FEES,
-  GENDER_OPTIONS,
-  PAYMENT_MODE_OPTIONS,
-  PLAN_OPTIONS,
+  GENDER_DROPDOWN_OPTIONS,
+  PAYMENT_MODE_DROPDOWN_OPTIONS,
+  PLAN_DROPDOWN_OPTIONS,
 } from '@/lib/domain/constants';
 import { normalizeIndianPhone } from '@/lib/domain/phone';
 import {
@@ -357,23 +358,15 @@ export function ClientForm({
             >
               Gender <span className="text-teal-300">*</span>
             </label>
-            <select
+            <GlassSelect
               id="client-gender"
+              ariaLabel="Gender"
               value={gender}
-              onChange={(e) => setGender(e.target.value as Gender)}
-              className={`glass-input px-3.5 py-2.5 text-sm ${
-                fieldErrors.gender ? 'glass-input-error' : ''
-              }`}
-            >
-              <option value="" disabled>
-                Select
-              </option>
-              {GENDER_OPTIONS.map((opt) => (
-                <option key={opt} value={opt} className="bg-slate-900">
-                  {opt}
-                </option>
-              ))}
-            </select>
+              placeholder="Select"
+              options={GENDER_DROPDOWN_OPTIONS}
+              onChange={(val) => setGender(val)}
+              error={Boolean(fieldErrors.gender)}
+            />
             {fieldErrors.gender ? (
               <p className="mt-1 text-xs text-rose-300">{fieldErrors.gender}</p>
             ) : null}
@@ -503,18 +496,13 @@ export function ClientForm({
             >
               Plan <span className="text-teal-300">*</span>
             </label>
-            <select
+            <GlassSelect
               id="client-plan"
+              ariaLabel="Membership plan"
               value={plan}
-              onChange={(e) => handlePlanChange(e.target.value as MembershipPlan)}
-              className="glass-input px-3.5 py-2.5 text-sm"
-            >
-              {PLAN_OPTIONS.map((opt) => (
-                <option key={opt} value={opt} className="bg-slate-900">
-                  {opt}
-                </option>
-              ))}
-            </select>
+              options={PLAN_DROPDOWN_OPTIONS}
+              onChange={(val) => handlePlanChange(val)}
+            />
           </div>
 
           <div>
@@ -659,18 +647,13 @@ export function ClientForm({
             >
               Payment mode <span className="text-teal-300">*</span>
             </label>
-            <select
+            <GlassSelect
               id="client-paymentMode"
+              ariaLabel="Payment mode"
               value={paymentMode}
-              onChange={(e) => setPaymentMode(e.target.value as PaymentMode)}
-              className="glass-input px-3.5 py-2.5 text-sm"
-            >
-              {PAYMENT_MODE_OPTIONS.map((opt) => (
-                <option key={opt} value={opt} className="bg-slate-900">
-                  {opt}
-                </option>
-              ))}
-            </select>
+              options={PAYMENT_MODE_DROPDOWN_OPTIONS}
+              onChange={(val) => setPaymentMode(val)}
+            />
           </div>
 
           <div className="flex flex-col justify-end">

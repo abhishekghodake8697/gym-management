@@ -13,11 +13,15 @@ export const dynamic = 'force-dynamic';
 
 export default async function ClientDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ edit?: string }>;
 }) {
   await requirePageSession();
   const { id } = await params;
+  const query = await searchParams;
+  const initialEdit = query.edit === '1' || query.edit === 'true';
   const decodedId = decodeURIComponent(id);
   const todayIST = getTodayIST();
   const gymName = getGymName();
@@ -75,6 +79,7 @@ export default async function ClientDetailPage({
       initialClient={client}
       todayIST={todayIST}
       gymName={gymName}
+      initialEdit={initialEdit}
     />
   );
 }

@@ -29,17 +29,19 @@ interface ClientProfileViewProps {
   initialClient: ClientWithStatus;
   todayIST: string;
   gymName: string;
+  initialEdit?: boolean;
 }
 
 export function ClientProfileView({
   initialClient,
   todayIST,
   gymName,
+  initialEdit = false,
 }: ClientProfileViewProps) {
   const router = useRouter();
   const { showToast } = useToast();
   const [client, setClient] = useState<ClientWithStatus>(initialClient);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(initialEdit);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);

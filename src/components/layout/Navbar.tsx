@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Menu, Plus, X } from 'lucide-react';
 import { useToast } from '@/components/layout/ToastProvider';
 
-export function Navbar({ gymName = 'Gym Desk' }: { gymName?: string }) {
+export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const { showToast } = useToast();

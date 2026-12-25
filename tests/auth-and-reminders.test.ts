@@ -113,15 +113,25 @@ describe('Auth Session Signing, Rate Limiting & Reminders', () => {
       updatedAt: '2026-09-29T07:15:00+05:30',
     };
 
-    const waUrl = buildWhatsAppReminderUrl(client, 'Gym Desk', '2026-12-25');
+    const waUrl = buildWhatsAppReminderUrl(
+      client,
+      'Tungsten Fitness',
+      '2026-12-25'
+    );
     expect(waUrl.startsWith('https://wa.me/919820145110?text=')).toBe(true);
     const decoded = decodeURIComponent(waUrl.split('text=')[1]);
     expect(decoded).toContain('Priya Nair');
+    expect(decoded).toContain('Tungsten Fitness');
     expect(decoded).toContain('Quarterly');
     expect(decoded).toContain('28 Dec 2026');
     expect(decoded).toContain('3 days left');
 
-    const email = buildReminderEmailContent(client, 'Gym Desk', '2026-12-25');
+    const email = buildReminderEmailContent(
+      client,
+      'Tungsten Fitness',
+      '2026-12-25'
+    );
+    expect(email.subject).toContain('Tungsten Fitness');
     expect(email.subject).toContain('3 days left');
     expect(email.text).toContain('Priya Nair');
     expect(email.text).toContain('28 Dec 2026');

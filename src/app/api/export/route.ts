@@ -53,7 +53,7 @@ export async function GET(request: NextRequest) {
       todayIST
     );
 
-    const filename = `gym-desk-${filter === 'expired' ? 'already-expired' : filter === 'all' ? 'all-clients' : `expiring-${filter}d`}-${todayIST}.xlsx`;
+    const filename = `tungsten-fitness-${filter === 'expired' ? 'already-expired' : filter === 'all' ? 'all-clients' : `expiring-${filter}d`}-${todayIST}.xlsx`;
 
     return new NextResponse(new Uint8Array(buffer), {
       status: 200,

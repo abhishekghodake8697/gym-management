@@ -28,7 +28,7 @@ export async function generateClientsWorkbookBuffer(
   todayIST: string = getTodayIST()
 ): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'Gym Desk';
+  workbook.creator = 'Tungsten Fitness';
   workbook.created = new Date();
 
   const safeSheetName = sheetTitle

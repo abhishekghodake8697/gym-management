@@ -5,6 +5,7 @@ import {
   computeDashboardSummary,
   enrichClients,
 } from '@/lib/domain/clients-service';
+import { getGymName } from '@/lib/domain/reminders';
 import type { ClientWithStatus, DashboardSummary } from '@/lib/domain/types';
 import { readClientStore } from '@/lib/storage/github-repo';
 
@@ -13,6 +14,7 @@ export const dynamic = 'force-dynamic';
 export default async function DashboardPage() {
   await requirePageSession();
   const todayIST = getTodayIST();
+  const gymName = getGymName();
 
   let clients: ClientWithStatus[] = [];
   let summary: DashboardSummary = {
@@ -42,6 +44,7 @@ export default async function DashboardPage() {
       initialClients={clients}
       initialSummary={summary}
       initialError={loadError}
+      gymName={gymName}
     />
   );
 }

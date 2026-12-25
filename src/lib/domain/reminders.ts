@@ -3,7 +3,7 @@ import { toWhatsAppDigits } from '@/lib/domain/phone';
 import type { ClientRecord } from '@/lib/domain/types';
 
 export function getGymName(): string {
-  return process.env.GYM_NAME?.trim() || 'Gym Desk';
+  return process.env.GYM_NAME?.trim() || 'Tungsten Fitness';
 }
 
 export function buildWhatsAppReminderMessage(

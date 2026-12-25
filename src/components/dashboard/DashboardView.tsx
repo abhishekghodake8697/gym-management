@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ArrowRight, Plus, RefreshCw, UserPlus } from 'lucide-react';
 import { ClientsTable } from '@/components/clients/ClientsTable';
 import {
@@ -17,17 +17,54 @@ interface DashboardViewProps {
   initialClients: ClientWithStatus[];
   initialSummary: DashboardSummary;
   initialError?: string | null;
+  gymName?: string;
+}
+
+function deriveSummary(
+  clients: ClientWithStatus[],
+  todayIST: string
+): DashboardSummary {
+  const activeClients = clients.filter((c) => c.isActive).length;
+  const expiringSoonClients = clients.filter(
+    (c) => c.status === 'expiring'
+  ).length;
+  const expiredClients = clients.filter((c) => c.status === 'expired').length;
+  const totalBalanceDue = clients.reduce((sum, c) => sum + c.balanceDue, 0);
+  const recentRegistrations = [...clients]
+    .sort((a, b) => {
+      if (a.joinDate !== b.joinDate) {
+        return b.joinDate.localeCompare(a.joinDate);
+      }
+      return b.createdAt.localeCompare(a.createdAt);
+    })
+    .slice(0, 5);
+
+  return {
+    totalClients: clients.length,
+    activeClients,
+    expiringSoonClients,
+    expiredClients,
+    totalBalanceDue,
+    recentRegistrations,
+    todayIST,
+  };
 }
 
 export function DashboardView({
   initialClients,
   initialSummary,
   initialError = null,
+  gymName = 'Tungsten Fitness',
 }: DashboardViewProps) {
   const [clients, setClients] = useState<ClientWithStatus[]>(initialClients);
-  const [summary, setSummary] = useState<DashboardSummary>(initialSummary);
+  const [todayIST, setTodayIST] = useState<string>(initialSummary.todayIST);
   const [error, setError] = useState<string | null>(initialError);
   const [refreshing, setRefreshing] = useState(false);
+
+  const summary = useMemo(
+    () => deriveSummary(clients, todayIST),
+    [clients, todayIST]
+  );
 
   const refreshData = useCallback(async () => {
     setRefreshing(true);
@@ -43,7 +80,7 @@ export function DashboardView({
         throw new Error(data.error || 'Unable to load dashboard data.');
       }
       setClients(data.clients);
-      setSummary(data.summary);
+      setTodayIST(data.summary.todayIST);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Unable to refresh dashboard.'
@@ -66,7 +103,7 @@ export function DashboardView({
     {
       label: 'Active',
       value: summary.activeClients,
-      href: '/clients',
+      href: '/clients?status=active',
       subtext: 'Valid memberships today',
     },
     {
@@ -216,12 +253,22 @@ export function DashboardView({
             </div>
           </section>
 
-          {/* Interactive client table on dashboard matching mockup */}
+          {/* Interactive client table on dashboard */}
           <ClientsTable
             clients={clients}
             title="All clients"
             showControls={true}
             defaultPageSize={10}
+            todayIST={todayIST}
+            gymName={gymName}
+            onClientUpdated={(updated) =>
+              setClients((prev) =>
+                prev.map((c) => (c.id === updated.id ? updated : c))
+              )
+            }
+            onClientDeleted={(deletedId) =>
+              setClients((prev) => prev.filter((c) => c.id !== deletedId))
+            }
           />
         </>
       )}

@@ -52,7 +52,7 @@ export default function LoginPage() {
       <div className="glass-card w-full max-w-[380px] p-7 sm:p-8">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white">
-            Gym Desk
+            Tungsten Fitness
           </h1>
           <p className="mt-1 text-sm text-slate-400">Floor manager sign in</p>
         </div>

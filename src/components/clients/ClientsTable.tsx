@@ -1,13 +1,37 @@
 'use client';
 
-import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { ArrowUpDown, ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowUpDown,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  X,
+} from 'lucide-react';
+import { RenewFormCard } from '@/components/clients/RenewFormCard';
+import { useToast } from '@/components/layout/ToastProvider';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import {
+  type ActionMenuItem,
+  type DropdownOption,
+  GlassActionMenu,
+  GlassSelect,
+} from '@/components/ui/GlassDropdown';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { formatDisplayDate, formatINR } from '@/lib/dates/ist';
-import { PLAN_OPTIONS } from '@/lib/domain/constants';
+import { formatDisplayDate, formatINR, getTodayIST } from '@/lib/dates/ist';
+import { PLAN_DROPDOWN_OPTIONS } from '@/lib/domain/constants';
 import { formatPhoneDisplay } from '@/lib/domain/phone';
+import { buildWhatsAppReminderUrl } from '@/lib/domain/reminders';
 import type { ClientWithStatus, MembershipPlan } from '@/lib/domain/types';
+
+export type StatusFilterValue = 'all' | 'active' | 'expiring' | 'expired';
+
+export type SortPreset =
+  | 'id_asc'
+  | 'ending_soonest'
+  | 'name_asc'
+  | 'recently_joined';
 
 export type SortField =
   | 'id'
@@ -20,28 +44,117 @@ export type SortField =
 interface ClientsTableProps {
   clients: ClientWithStatus[];
   title?: string;
+  initialStatusFilter?: StatusFilterValue;
   showControls?: boolean;
   defaultPageSize?: number;
+  todayIST?: string;
+  gymName?: string;
+  onClientUpdated?: (updated: ClientWithStatus) => void;
+  onClientDeleted?: (deletedId: string) => void;
 }
 
+const PLAN_FILTER_OPTIONS: readonly DropdownOption<MembershipPlan | 'all'>[] = [
+  { value: 'all', label: 'All plans' },
+  ...PLAN_DROPDOWN_OPTIONS,
+];
+
+const SORT_OPTIONS: readonly DropdownOption<SortPreset>[] = [
+  { value: 'ending_soonest', label: 'Ending soonest' },
+  { value: 'name_asc', label: 'Name, A to Z' },
+  { value: 'recently_joined', label: 'Recently joined' },
+  { value: 'id_asc', label: 'Member ID' },
+];
+
+const PAGE_SIZE_OPTIONS: readonly DropdownOption<'10' | '25' | '50'>[] = [
+  { value: '10', label: '10 / pg' },
+  { value: '25', label: '25 / pg' },
+  { value: '50', label: '50 / pg' },
+];
+
 export function ClientsTable({
-  clients,
+  clients: propClients,
   title = 'All clients',
+  initialStatusFilter = 'all',
   showControls = true,
   defaultPageSize = 10,
+  todayIST: propTodayIST,
+  gymName = 'Tungsten Fitness',
+  onClientUpdated,
+  onClientDeleted,
 }: ClientsTableProps) {
+  const router = useRouter();
+  const { showToast } = useToast();
+  const todayIST = propTodayIST || getTodayIST();
+
+  const [rows, setRows] = useState<ClientWithStatus[]>(propClients);
+  useEffect(() => {
+    setRows(propClients);
+  }, [propClients]);
+
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] =
+    useState<StatusFilterValue>(initialStatusFilter);
   const [planFilter, setPlanFilter] = useState<MembershipPlan | 'all'>('all');
-  const [sortField, setSortField] = useState<SortField>('id');
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  const [sortPreset, setSortPreset] = useState<SortPreset>('ending_soonest');
+  const [columnSort, setColumnSort] = useState<{
+    field: SortField;
+    direction: 'asc' | 'desc';
+  } | null>(null);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(defaultPageSize);
+  const [pageSize, setPageSize] = useState<number>(defaultPageSize);
+
+  const [renewTarget, setRenewTarget] = useState<ClientWithStatus | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ClientWithStatus | null>(
+    null
+  );
+  const [deleting, setDeleting] = useState(false);
+
+  const statusCounts = useMemo(() => {
+    return {
+      all: rows.length,
+      active: rows.filter((c) => c.isActive).length,
+      expiring: rows.filter((c) => c.status === 'expiring').length,
+      expired: rows.filter((c) => c.status === 'expired').length,
+    };
+  }, [rows]);
+
+  const statusOptions: readonly DropdownOption<StatusFilterValue>[] = useMemo(
+    () => [
+      {
+        value: 'all',
+        label: 'All clients',
+        description: String(statusCounts.all),
+      },
+      {
+        value: 'active',
+        label: 'Active',
+        description: String(statusCounts.active),
+      },
+      {
+        value: 'expiring',
+        label: 'Expiring',
+        description: String(statusCounts.expiring),
+      },
+      {
+        value: 'expired',
+        label: 'Expired',
+        description: String(statusCounts.expired),
+      },
+    ],
+    [statusCounts]
+  );
 
   const filteredAndSorted = useMemo(() => {
     const query = search.trim().toLowerCase();
     const digitsOnlyQuery = query.replace(/\D/g, '');
 
-    const filtered = clients.filter((client) => {
+    const filtered = rows.filter((client) => {
+      if (statusFilter === 'active' && !client.isActive) return false;
+      if (statusFilter === 'expiring' && client.status !== 'expiring')
+        return false;
+      if (statusFilter === 'expired' && client.status !== 'expired')
+        return false;
+
       if (planFilter !== 'all' && client.plan !== planFilter) return false;
 
       if (!query) return true;
@@ -57,54 +170,233 @@ export function ClientsTable({
     });
 
     const sorted = [...filtered].sort((a, b) => {
-      let cmp = 0;
-      switch (sortField) {
-        case 'id':
-          cmp = a.id.localeCompare(b.id, undefined, { numeric: true });
-          break;
-        case 'fullName':
-          cmp = a.fullName.localeCompare(b.fullName);
-          break;
-        case 'plan':
-          cmp = a.plan.localeCompare(b.plan);
-          break;
-        case 'endDate':
-          cmp = a.endDate.localeCompare(b.endDate);
-          break;
-        case 'joinDate':
-          cmp = a.joinDate.localeCompare(b.joinDate);
-          break;
-        case 'daysRemaining': {
-          const scoreA = a.status === 'expired' ? -a.daysOverdue : a.daysRemaining;
-          const scoreB = b.status === 'expired' ? -b.daysOverdue : b.daysRemaining;
-          cmp = scoreA - scoreB;
-          break;
+      if (columnSort) {
+        let cmp = 0;
+        switch (columnSort.field) {
+          case 'id':
+            cmp = a.id.localeCompare(b.id, undefined, { numeric: true });
+            break;
+          case 'fullName':
+            cmp = a.fullName.localeCompare(b.fullName);
+            break;
+          case 'plan':
+            cmp = a.plan.localeCompare(b.plan);
+            break;
+          case 'endDate':
+            cmp = a.endDate.localeCompare(b.endDate);
+            break;
+          case 'joinDate':
+            cmp = a.joinDate.localeCompare(b.joinDate);
+            break;
+          case 'daysRemaining': {
+            const scoreA =
+              a.status === 'expired' ? -a.daysOverdue : a.daysRemaining;
+            const scoreB =
+              b.status === 'expired' ? -b.daysOverdue : b.daysRemaining;
+            cmp = scoreA - scoreB;
+            break;
+          }
         }
+        return columnSort.direction === 'asc' ? cmp : -cmp;
       }
-      return sortDirection === 'asc' ? cmp : -cmp;
+
+      switch (sortPreset) {
+        case 'ending_soonest': {
+          if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
+          if (a.isActive) return a.endDate.localeCompare(b.endDate);
+          return a.daysOverdue - b.daysOverdue;
+        }
+        case 'name_asc':
+          return a.fullName.localeCompare(b.fullName);
+        case 'recently_joined': {
+          const cmp = b.joinDate.localeCompare(a.joinDate);
+          return cmp !== 0 ? cmp : b.createdAt.localeCompare(a.createdAt);
+        }
+        case 'id_asc':
+        default:
+          return a.id.localeCompare(b.id, undefined, { numeric: true });
+      }
     });
 
     return sorted;
-  }, [clients, search, planFilter, sortField, sortDirection]);
+  }, [rows, search, statusFilter, planFilter, sortPreset, columnSort]);
 
   const totalPages = Math.max(1, Math.ceil(filteredAndSorted.length / pageSize));
   const safePage = Math.min(page, totalPages);
   const startIndex = (safePage - 1) * pageSize;
   const pageItems = filteredAndSorted.slice(startIndex, startIndex + pageSize);
 
-  function toggleSort(field: SortField) {
-    if (sortField === field) {
-      setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortField(field);
-      setSortDirection('asc');
-    }
+  function toggleHeaderSort(field: SortField) {
+    setColumnSort((prev) => {
+      if (prev && prev.field === field) {
+        return {
+          field,
+          direction: prev.direction === 'asc' ? 'desc' : 'asc',
+        };
+      }
+      return { field, direction: 'asc' };
+    });
     setPage(1);
+  }
+
+  function applyUpdatedClient(updated: ClientWithStatus) {
+    setRows((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+    onClientUpdated?.(updated);
+  }
+
+  async function handleWhatsAppAction(client: ClientWithStatus) {
+    const waUrl = buildWhatsAppReminderUrl(client, gymName, todayIST);
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+    try {
+      const res = await fetch(
+        `/api/clients/${encodeURIComponent(client.id)}/remind`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ channel: 'WhatsApp' }),
+        }
+      );
+      const data = (await res.json().catch(() => ({}))) as {
+        client?: ClientWithStatus;
+      };
+      if (res.ok && data.client) {
+        applyUpdatedClient(data.client);
+        showToast({
+          variant: 'success',
+          title: `WhatsApp opened for ${client.fullName}`,
+          description: 'Last reminded timestamp updated.',
+        });
+      }
+    } catch {
+      // Non-fatal since wa.me link already opened
+    }
+  }
+
+  async function handleEmailAction(client: ClientWithStatus) {
+    if (!client.email) {
+      showToast({
+        variant: 'warning',
+        title: 'No email on file',
+        description: `${client.fullName} does not have an email address saved.`,
+      });
+      return;
+    }
+
+    try {
+      const res = await fetch(
+        `/api/clients/${encodeURIComponent(client.id)}/remind`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ channel: 'Email' }),
+        }
+      );
+      const data = (await res.json().catch(() => ({}))) as {
+        client?: ClientWithStatus;
+        error?: string;
+      };
+      if (!res.ok || !data.client) {
+        showToast({
+          variant: 'error',
+          title: 'Failed to send email reminder',
+          description: data.error || 'Check SMTP configuration and email address.',
+        });
+        return;
+      }
+
+      applyUpdatedClient(data.client);
+      showToast({
+        variant: 'success',
+        title: `Email sent to ${client.fullName}`,
+        description: data.client.email,
+      });
+    } catch {
+      showToast({
+        variant: 'error',
+        title: 'Network error while sending email reminder',
+      });
+    }
+  }
+
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(
+        `/api/clients/${encodeURIComponent(deleteTarget.id)}`,
+        { method: 'DELETE' }
+      );
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        showToast({
+          variant: 'error',
+          title: 'Delete failed',
+          description: data.error || 'Unable to delete client record.',
+        });
+        setDeleting(false);
+        return;
+      }
+
+      const deletedId = deleteTarget.id;
+      setRows((prev) => prev.filter((c) => c.id !== deletedId));
+      onClientDeleted?.(deletedId);
+      showToast({
+        variant: 'success',
+        title: `Deleted ${deleteTarget.fullName} (${deletedId})`,
+      });
+      setDeleteTarget(null);
+    } catch {
+      showToast({
+        variant: 'error',
+        title: 'Network error while deleting client',
+      });
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  function buildRowActions(client: ClientWithStatus): readonly ActionMenuItem[] {
+    return [
+      {
+        id: 'view',
+        label: 'View profile',
+        onSelect: () => router.push(`/clients/${encodeURIComponent(client.id)}`),
+      },
+      {
+        id: 'edit',
+        label: 'Edit details',
+        onSelect: () =>
+          router.push(`/clients/${encodeURIComponent(client.id)}?edit=1`),
+      },
+      {
+        id: 'renew',
+        label: 'Renew membership',
+        onSelect: () => setRenewTarget(client),
+      },
+      {
+        id: 'whatsapp',
+        label: 'Send WhatsApp reminder',
+        onSelect: () => void handleWhatsAppAction(client),
+      },
+      {
+        id: 'email',
+        label: 'Send email reminder',
+        disabled: !client.email,
+        onSelect: () => void handleEmailAction(client),
+      },
+      {
+        id: 'delete',
+        label: 'Delete client',
+        destructive: true,
+        onSelect: () => setDeleteTarget(client),
+      },
+    ];
   }
 
   return (
     <section className="glass-card p-5 sm:p-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex items-center gap-3">
           <h2 className="text-lg font-semibold text-white">{title}</h2>
           <span className="rounded-full border border-white/12 bg-white/6 px-2.5 py-0.5 text-xs font-medium text-slate-300">
@@ -113,7 +405,7 @@ export function ClientsTable({
         </div>
 
         <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-          <div className="relative w-full sm:w-64">
+          <div className="relative w-full sm:w-60">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
@@ -124,29 +416,53 @@ export function ClientsTable({
                 setPage(1);
               }}
               placeholder="Search name, phone or ID"
-              className="glass-input py-2 pr-3.5 pl-9 text-sm"
+              className="glass-input py-2.5 pr-3.5 pl-9 text-sm"
             />
           </div>
 
           {showControls ? (
-            <select
-              aria-label="Filter by plan"
-              value={planFilter}
-              onChange={(e) => {
-                setPlanFilter(e.target.value as MembershipPlan | 'all');
-                setPage(1);
-              }}
-              className="glass-input w-full px-3 py-2 text-sm sm:w-36"
-            >
-              <option value="all" className="bg-slate-900">
-                All plans
-              </option>
-              {PLAN_OPTIONS.map((plan) => (
-                <option key={plan} value={plan} className="bg-slate-900">
-                  {plan}
-                </option>
-              ))}
-            </select>
+            <>
+              <div className="w-full sm:w-40">
+                <GlassSelect
+                  ariaLabel="Status"
+                  value={statusFilter}
+                  options={statusOptions}
+                  menuMinWidth={190}
+                  onChange={(val) => {
+                    setStatusFilter(val);
+                    setPage(1);
+                  }}
+                />
+              </div>
+
+              <div className="w-full sm:w-36">
+                <GlassSelect
+                  ariaLabel="Plan"
+                  value={planFilter}
+                  options={PLAN_FILTER_OPTIONS}
+                  menuMinWidth={180}
+                  onChange={(val) => {
+                    setPlanFilter(val);
+                    setPage(1);
+                  }}
+                />
+              </div>
+
+              <div className="w-full sm:w-44">
+                <GlassSelect
+                  ariaLabel="Sort by"
+                  value={sortPreset}
+                  options={SORT_OPTIONS}
+                  menuMinWidth={190}
+                  alignRight={true}
+                  onChange={(val) => {
+                    setSortPreset(val);
+                    setColumnSort(null);
+                    setPage(1);
+                  }}
+                />
+              </div>
+            </>
           ) : null}
         </div>
       </div>
@@ -157,13 +473,14 @@ export function ClientsTable({
             No clients match your search or filters.
           </p>
           <p className="mt-1 text-xs text-slate-400">
-            Try clearing the search query or switching the plan filter.
+            Try clearing the search query or switching status and plan filters.
           </p>
-          {(search || planFilter !== 'all') && (
+          {(search || statusFilter !== 'all' || planFilter !== 'all') && (
             <button
               type="button"
               onClick={() => {
                 setSearch('');
+                setStatusFilter('all');
                 setPlanFilter('all');
                 setPage(1);
               }}
@@ -176,13 +493,13 @@ export function ClientsTable({
       ) : (
         <>
           <div className="mt-5 overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left text-sm">
+            <table className="w-full min-w-[700px] text-left text-sm">
               <thead>
                 <tr className="border-b border-white/10 text-xs font-medium text-slate-400">
                   <th className="py-3 pr-4">
                     <button
                       type="button"
-                      onClick={() => toggleSort('id')}
+                      onClick={() => toggleHeaderSort('id')}
                       className="inline-flex items-center gap-1 transition hover:text-white"
                     >
                       ID
@@ -192,7 +509,7 @@ export function ClientsTable({
                   <th className="py-3 pr-4">
                     <button
                       type="button"
-                      onClick={() => toggleSort('fullName')}
+                      onClick={() => toggleHeaderSort('fullName')}
                       className="inline-flex items-center gap-1 transition hover:text-white"
                     >
                       Name
@@ -202,7 +519,7 @@ export function ClientsTable({
                   <th className="py-3 pr-4">
                     <button
                       type="button"
-                      onClick={() => toggleSort('plan')}
+                      onClick={() => toggleHeaderSort('plan')}
                       className="inline-flex items-center gap-1 transition hover:text-white"
                     >
                       Plan
@@ -212,7 +529,7 @@ export function ClientsTable({
                   <th className="py-3 pr-4">
                     <button
                       type="button"
-                      onClick={() => toggleSort('endDate')}
+                      onClick={() => toggleHeaderSort('endDate')}
                       className="inline-flex items-center gap-1 transition hover:text-white"
                     >
                       Ends
@@ -222,7 +539,7 @@ export function ClientsTable({
                   <th className="py-3 pr-4">
                     <button
                       type="button"
-                      onClick={() => toggleSort('daysRemaining')}
+                      onClick={() => toggleHeaderSort('daysRemaining')}
                       className="inline-flex items-center gap-1 transition hover:text-white"
                     >
                       Days left
@@ -230,7 +547,7 @@ export function ClientsTable({
                     </button>
                   </th>
                   <th className="py-3 pr-4">Status</th>
-                  <th className="py-3 text-right">Action</th>
+                  <th className="py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/8">
@@ -243,9 +560,15 @@ export function ClientsTable({
                       {client.id}
                     </td>
                     <td className="py-3.5 pr-4">
-                      <div className="font-medium text-white">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          router.push(`/clients/${encodeURIComponent(client.id)}`)
+                        }
+                        className="text-left font-medium text-white transition hover:text-[#7aeacf]"
+                      >
                         {client.fullName}
-                      </div>
+                      </button>
                       <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
                         <span>{formatPhoneDisplay(client.phone)}</span>
                         {client.balanceDue > 0 ? (
@@ -271,12 +594,10 @@ export function ClientsTable({
                       <StatusBadge status={client.status} />
                     </td>
                     <td className="py-3.5 text-right">
-                      <Link
-                        href={`/clients/${encodeURIComponent(client.id)}`}
-                        className="btn-glass inline-flex items-center px-3.5 py-1.5 text-xs font-medium"
-                      >
-                        View
-                      </Link>
+                      <GlassActionMenu
+                        ariaLabel={`Actions for ${client.fullName}`}
+                        items={buildRowActions(client)}
+                      />
                     </td>
                   </tr>
                 ))}
@@ -292,25 +613,18 @@ export function ClientsTable({
                 {Math.min(startIndex + pageSize, filteredAndSorted.length)} of{' '}
                 {filteredAndSorted.length}
               </span>
-              <select
-                aria-label="Rows per page"
-                value={pageSize}
-                onChange={(e) => {
-                  setPageSize(Number(e.target.value));
-                  setPage(1);
-                }}
-                className="glass-input w-20 px-2 py-1 text-xs"
-              >
-                <option value={10} className="bg-slate-900">
-                  10 / pg
-                </option>
-                <option value={25} className="bg-slate-900">
-                  25 / pg
-                </option>
-                <option value={50} className="bg-slate-900">
-                  50 / pg
-                </option>
-              </select>
+              <div className="w-28">
+                <GlassSelect
+                  ariaLabel="Rows per page"
+                  value={String(pageSize) as '10' | '25' | '50'}
+                  options={PAGE_SIZE_OPTIONS}
+                  triggerClassName="!py-1.5 !px-2.5 !text-xs"
+                  onChange={(val) => {
+                    setPageSize(Number(val));
+                    setPage(1);
+                  }}
+                />
+              </div>
             </div>
 
             <div className="flex items-center gap-2">
@@ -339,6 +653,54 @@ export function ClientsTable({
           </div>
         </>
       )}
+
+      {/* Quick Renew Modal triggered from Actions menu */}
+      {renewTarget ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setRenewTarget(null)}
+        >
+          <div
+            className="relative w-full max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setRenewTarget(null)}
+              aria-label="Close renewal dialog"
+              className="absolute top-4 right-4 z-10 rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <RenewFormCard
+              client={renewTarget}
+              todayIST={todayIST}
+              compactTitle={`Renew · ${renewTarget.fullName}`}
+              onCancel={() => setRenewTarget(null)}
+              onRenewed={(updated) => {
+                applyUpdatedClient(updated);
+                setRenewTarget(null);
+              }}
+            />
+          </div>
+        </div>
+      ) : null}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title={deleteTarget ? `Delete ${deleteTarget.fullName}?` : 'Delete client'}
+        description={
+          deleteTarget
+            ? `This will permanently remove ${deleteTarget.fullName} (${deleteTarget.id}) along with their membership and payment history from your private GitHub repository.`
+            : ''
+        }
+        confirmLabel="Delete client"
+        loading={deleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </section>
   );
 }
