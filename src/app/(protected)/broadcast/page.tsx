@@ -34,9 +34,6 @@ export default async function BroadcastPage() {
   if (loadError) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold tracking-tight text-white">
-          Send a message
-        </h1>
         <GlassErrorState title="Couldn't load members" message={loadError} />
       </div>
     );

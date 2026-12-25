@@ -364,10 +364,6 @@ export function BroadcastView({
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-bold tracking-tight text-white">
-        Send a message
-      </h1>
-
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left Compose Card */}
         <form
