@@ -97,6 +97,7 @@ export interface CreateClientInput {
   paymentMode: PaymentMode;
   notes: string;
   consentGiven: boolean;
+  optedOut?: boolean;
 }
 
 export function buildNewClientRecord(
@@ -193,6 +194,7 @@ export function buildNewClientRecord(
     notes: input.notes.trim(),
     consentGiven: true,
     consentGivenAt: nowIso,
+    optedOut: Boolean(input.optedOut),
     renewalHistory: [renewalEntry],
     paymentHistory,
     lastRemindedOn: null,
@@ -228,6 +230,7 @@ export interface UpdateClientInput {
   paymentMode: PaymentMode;
   notes: string;
   consentGiven: boolean;
+  optedOut?: boolean;
 }
 
 export function applyClientUpdate(
@@ -333,6 +336,8 @@ export function applyClientUpdate(
     paymentMode: input.paymentMode,
     notes: input.notes.trim(),
     consentGiven: input.consentGiven,
+    optedOut:
+      input.optedOut !== undefined ? Boolean(input.optedOut) : existing.optedOut,
     renewalHistory: updatedRenewalHistory,
     paymentHistory: updatedPaymentHistory,
     updatedAt: nowIso,

@@ -1,14 +1,21 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { AlertCircle, Eye, EyeOff, Lock } from 'lucide-react';
 import { TAB_SESSION_KEY } from '@/lib/auth/tab-session';
+
+const emptySubscribe = () => () => {};
 
 export function LoginForm({
   initialExpired = false,
 }: {
   initialExpired?: boolean;
 }) {
+  const hydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -156,7 +163,7 @@ export function LoginForm({
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || !hydrated}
             className="btn-primary mt-2 flex w-full items-center justify-center gap-2 py-2.5 text-sm"
           >
             <Lock className="h-4 w-4" />

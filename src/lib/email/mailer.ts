@@ -45,6 +45,11 @@ function getSmtpConfig(): SmtpConfig {
   return { host, port, secure, user, pass, from };
 }
 
+export function getConfiguredTestEmail(): string | null {
+  const user = process.env.SMTP_USER?.trim();
+  return user && user.includes('@') ? user : null;
+}
+
 export async function sendReminderEmail(params: {
   to: string;
   subject: string;

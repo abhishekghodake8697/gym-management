@@ -22,6 +22,7 @@ export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
     { href: '/', label: 'Dashboard' },
     { href: '/clients', label: 'All clients' },
     { href: '/expiring', label: 'Expiring soon' },
+    { href: '/broadcast', label: 'Broadcast' },
   ];
 
   const isActive = (href: string) => {
@@ -127,14 +128,14 @@ export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
         </Link>
 
         {/* Desktop navigation */}
-        <div className="hidden items-center gap-2.5 lg:flex">
+        <div className="hidden items-center gap-1.5 lg:flex xl:gap-2.5">
           {navItems.map((item) => {
             const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-xl border px-3.5 py-2 text-sm font-medium transition ${
+                className={`whitespace-nowrap rounded-xl border px-2.5 py-1.5 text-xs font-medium transition xl:px-3.5 xl:py-2 xl:text-sm ${
                   active
                     ? 'border-white/25 bg-white/14 text-white shadow-sm'
                     : 'border-white/12 bg-white/6 text-slate-200 hover:border-white/20 hover:bg-white/11 hover:text-white'
@@ -148,17 +149,17 @@ export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
           <GlassActionMenu
             label="Export Excel"
             ariaLabel="Export Excel options"
-            icon={<Download className="h-4 w-4 text-teal-300" />}
-            triggerClassName="!px-3.5 !py-2 !text-sm !border-white/12 !bg-white/6 hover:!bg-white/11"
+            icon={<Download className="h-3.5 w-3.5 text-teal-300 xl:h-4 xl:w-4" />}
+            triggerClassName="whitespace-nowrap !px-2.5 !py-1.5 !text-xs xl:!px-3.5 xl:!py-2 xl:!text-sm !border-white/12 !bg-white/6 hover:!bg-white/11"
             menuWidth={230}
             items={exportMenuItems}
           />
 
           <Link
             href="/clients/new"
-            className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-sm"
+            className="btn-primary inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-xs xl:px-4 xl:py-2 xl:text-sm"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
             Add client
           </Link>
 
@@ -166,7 +167,7 @@ export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
             type="button"
             disabled={loggingOut}
             onClick={handleLogout}
-            className="btn-glass px-3.5 py-2 text-sm font-medium"
+            className="btn-glass whitespace-nowrap px-2.5 py-1.5 text-xs font-medium xl:px-3.5 xl:py-2 xl:text-sm"
           >
             {loggingOut ? 'Signing out...' : 'Log out'}
           </button>

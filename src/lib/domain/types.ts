@@ -13,6 +13,17 @@ export type MembershipStatus = 'active' | 'expiring' | 'expired';
 
 export type ReminderChannel = 'WhatsApp' | 'Email';
 
+export type BroadcastAudience = 'active_only';
+
+export type BroadcastMessageType = 'custom' | 'holiday';
+
+export type BroadcastChannelStatus =
+  | 'none'
+  | 'pending'
+  | 'delivered'
+  | 'failed'
+  | 'skipped';
+
 export interface RenewalHistoryEntry {
   id: string;
   type: 'Joined' | 'Renewed' | 'Adjusted';
@@ -58,6 +69,7 @@ export interface ClientRecord {
   notes: string;
   consentGiven: boolean;
   consentGivenAt: string;
+  optedOut?: boolean;
   renewalHistory: RenewalHistoryEntry[];
   paymentHistory: PaymentHistoryEntry[];
   lastRemindedOn: string | null;
@@ -66,11 +78,49 @@ export interface ClientRecord {
   updatedAt: string;
 }
 
+export interface BroadcastRecipientRecord {
+  clientId: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  emailStatus: BroadcastChannelStatus;
+  whatsappStatus: BroadcastChannelStatus;
+  skipReason?: string;
+  errorNote?: string;
+  updatedAt: string;
+}
+
+export interface BroadcastCounts {
+  targeted: number;
+  sent: number;
+  delivered: number;
+  failed: number;
+  skipped: number;
+  pending: number;
+}
+
+export interface BroadcastRecord {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  audience: BroadcastAudience;
+  messageType: BroadcastMessageType;
+  channels: {
+    whatsapp: boolean;
+    email: boolean;
+  };
+  subject: string;
+  message: string;
+  recipients: BroadcastRecipientRecord[];
+  counts: BroadcastCounts;
+}
+
 export interface ClientDataStore {
   version: number;
   nextSequence: number;
   updatedAt: string;
   clients: ClientRecord[];
+  broadcasts?: BroadcastRecord[];
 }
 
 export interface ClientWithStatus extends ClientRecord {

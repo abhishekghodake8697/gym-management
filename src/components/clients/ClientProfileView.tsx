@@ -404,7 +404,9 @@ export function ClientProfileView({
             <div>
               <dt className="text-xs text-slate-400">Consent</dt>
               <dd className="mt-0.5 text-xs text-emerald-300/90">
-                {client.consentGiven
+                {client.optedOut
+                  ? 'Opted out of messages'
+                  : client.consentGiven
                   ? `Confirmed (${formatISTTimestamp(client.consentGivenAt)})`
                   : 'Not recorded'}
               </dd>

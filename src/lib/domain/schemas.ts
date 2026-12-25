@@ -91,6 +91,7 @@ export const clientPayloadSchema = z
       message:
         'Client must agree to data storage and renewal reminders before saving.',
     }),
+    optedOut: z.boolean().optional(),
   })
   .superRefine((data, ctx) => {
     if (data.endDate < data.startDate) {
@@ -154,6 +155,84 @@ export const renewClientSchema = z
 export const remindClientSchema = z.object({
   channel: z.enum(['WhatsApp', 'Email']),
 });
+
+export const broadcastCreateSchema = z
+  .object({
+    audience: z.literal('active_only', {
+      message: 'Messages can only be sent to active members.',
+    }),
+    messageType: z.enum(['custom', 'holiday'], {
+      message: 'Select a valid message type.',
+    }),
+    channels: z
+      .object({
+        whatsapp: z.boolean(),
+        email: z.boolean(),
+      })
+      .refine((c) => c.whatsapp || c.email, {
+        message: 'Select WhatsApp, Email, or both.',
+      }),
+    subject: z
+      .string()
+      .trim()
+      .max(150, 'Email subject cannot exceed 150 characters.'),
+    message: z
+      .string()
+      .trim()
+      .min(5, 'Enter a message of at least 5 characters.')
+      .max(1200, 'Keep the message under 1200 characters.'),
+  })
+  .superRefine((data, ctx) => {
+    if (data.channels.email && data.subject.trim().length < 2) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['subject'],
+        message: 'Enter an email subject.',
+      });
+    }
+  });
+
+export const broadcastTestSchema = z
+  .object({
+    messageType: z.enum(['custom', 'holiday']),
+    channels: z
+      .object({
+        whatsapp: z.boolean(),
+        email: z.boolean(),
+      })
+      .refine((c) => c.whatsapp || c.email, {
+        message: 'Select WhatsApp, Email, or both.',
+      }),
+    subject: z.string().trim().max(150),
+    message: z
+      .string()
+      .trim()
+      .min(5, 'Enter a message of at least 5 characters.')
+      .max(1200),
+    testEmail: optionalEmailSchema.optional(),
+    testPhone: z.string().trim().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.channels.email && data.subject.trim().length < 2) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['subject'],
+        message: 'Enter an email subject.',
+      });
+    }
+    if (
+      data.channels.whatsapp &&
+      data.testPhone &&
+      data.testPhone.trim() !== '' &&
+      normalizeIndianPhone(data.testPhone) === null
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['testPhone'],
+        message: 'Enter a valid 10-digit Indian phone number (+91).',
+      });
+    }
+  });
 
 export function extractZodFieldErrors(
   issues: readonly { path: PropertyKey[]; message: string }[]

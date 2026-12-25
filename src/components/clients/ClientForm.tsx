@@ -98,6 +98,9 @@ export function ClientForm({
   const [consentGiven, setConsentGiven] = useState<boolean>(
     initialClient?.consentGiven ?? false
   );
+  const [optedOut, setOptedOut] = useState<boolean>(
+    initialClient?.optedOut ?? false
+  );
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -208,6 +211,7 @@ export function ClientForm({
       paymentMode,
       notes: notes.trim(),
       consentGiven,
+      optedOut,
     };
 
     const parsed = clientPayloadSchema.safeParse(payload);
@@ -706,6 +710,20 @@ export function ClientForm({
           <p className="mt-1.5 text-xs text-rose-300">
             {fieldErrors.consentGiven}
           </p>
+        ) : null}
+
+        {mode === 'edit' ? (
+          <div className="mt-3">
+            <label className="inline-flex cursor-pointer items-center gap-3 text-sm text-slate-300 select-none">
+              <input
+                type="checkbox"
+                checked={optedOut}
+                onChange={(e) => setOptedOut(e.target.checked)}
+                className="h-4 w-4 rounded border-white/25 bg-slate-900 accent-amber-300"
+              />
+              <span>Opted out of reminder and broadcast messages</span>
+            </label>
+          </div>
         ) : null}
       </div>
 

@@ -69,6 +69,7 @@ function emptyStore(): ClientDataStore {
     nextSequence: 1,
     updatedAt: getNowISTIso(),
     clients: [],
+    broadcasts: [],
   };
 }
 
@@ -92,6 +93,7 @@ function parseStoreJson(raw: string): ClientDataStore {
         ? parsed.updatedAt
         : getNowISTIso(),
     clients: parsed.clients,
+    broadcasts: Array.isArray(parsed.broadcasts) ? parsed.broadcasts : [],
   };
 }
 
