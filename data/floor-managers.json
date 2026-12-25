@@ -1,20 +1,20 @@
 {
   "version": 1,
   "nextSequence": 2,
-  "updatedAt": "2026-12-26T02:35:18+05:30",
+  "updatedAt": "2026-12-26T02:36:50+05:30",
   "managers": [
     {
       "id": "FM-001",
       "fullName": "Abhishek Ghodake",
       "phone": "+919370475991",
       "username": "manager1",
-      "passwordHash": "$2b$10$zO5QPnwR83JV.npnzC.9ne9gAld.Iq6w73OavZEaQ2xGw6NuZLihm",
+      "passwordHash": "$2b$10$IH00mCFtqNKwMcmsZVA/fujH.vE3tokhOUflMI8qLtkwG7N9FsRu2",
       "status": "active",
-      "mustChangePassword": true,
-      "sessionVersion": 1,
+      "mustChangePassword": false,
+      "sessionVersion": 2,
       "createdAt": "2026-12-26T02:35:18+05:30",
-      "updatedAt": "2026-12-26T02:35:18+05:30",
-      "passwordChangedAt": null
+      "updatedAt": "2026-12-26T02:36:50+05:30",
+      "passwordChangedAt": "2026-12-26T02:36:50+05:30"
     }
   ],
   "auditLogs": [
