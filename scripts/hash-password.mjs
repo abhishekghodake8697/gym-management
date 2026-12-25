@@ -19,20 +19,16 @@ function printEnvSnippet(password) {
 const argPassword = process.argv[2];
 
 if (argPassword) {
-  if (argPassword.length < 8) {
-    console.error('Error: Please choose a password of at least 8 characters.');
-    process.exit(1);
-  }
   printEnvSnippet(argPassword);
 } else {
   const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout,
   });
-  rl.question('Enter floor manager password (min 8 chars): ', (answer) => {
+  rl.question('Enter floor manager password: ', (answer) => {
     rl.close();
-    if (!answer || answer.length < 8) {
-      console.error('Error: Please choose a password of at least 8 characters.');
+    if (!answer) {
+      console.error('Error: Password cannot be empty.');
       process.exit(1);
     }
     printEnvSnippet(answer);

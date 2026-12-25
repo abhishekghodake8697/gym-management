@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { verifyManagerCredentials } from '@/lib/auth/password';
 import {
   checkLoginRateLimit,
   recordFailedLogin,
@@ -63,6 +64,24 @@ describe('Auth Session Signing, Rate Limiting & Reminders', () => {
 
     resetLoginRateLimit(ip, user);
     expect(checkLoginRateLimit(ip, user, t0 + 7000).allowed).toBe(true);
+  });
+
+  it('verifies simple MANAGER_PASSWORD credentials for personal use', async () => {
+    const prevUser = process.env.MANAGER_USERNAME;
+    const prevPass = process.env.MANAGER_PASSWORD;
+    const prevHash = process.env.MANAGER_PASSWORD_HASH;
+
+    process.env.MANAGER_USERNAME = 'admin';
+    process.env.MANAGER_PASSWORD = '123';
+    delete process.env.MANAGER_PASSWORD_HASH;
+
+    expect(await verifyManagerCredentials('admin', '123')).toBe(true);
+    expect(await verifyManagerCredentials('admin', 'wrong')).toBe(false);
+    expect(await verifyManagerCredentials('other', '123')).toBe(false);
+
+    process.env.MANAGER_USERNAME = prevUser;
+    process.env.MANAGER_PASSWORD = prevPass;
+    process.env.MANAGER_PASSWORD_HASH = prevHash;
   });
 
   it('builds pre-filled WhatsApp wa.me links and reminder emails with client details', () => {

@@ -90,23 +90,16 @@ Keep your client data in a **separate private GitHub repository** (e.g., `gym-de
 
 ---
 
-## 2. Password Hash & Session Secret Setup
+## 2. Login Credentials Setup
 
-Run the included helper script to generate a bcrypt password hash and a 64-character hex session secret:
-
-```bash
-npm run hash-password -- "YourStrongManagerPassword"
-```
-
-Copy the output into `.env.local`:
+Set a simple username and password in `.env.local`:
 
 ```env
 MANAGER_USERNAME=admin
-MANAGER_PASSWORD_HASH='$2b$12$...'
-AUTH_SESSION_SECRET=...
+MANAGER_PASSWORD=admin123
 ```
 
-> **Important for `.env.local`:** Always keep single quotes `'...'` around `MANAGER_PASSWORD_HASH` in `.env.local` so `$` characters inside the bcrypt hash are not interpreted as shell/dotenv variable expansions. When pasting into Vercel's Environment Variables UI, paste the raw hash **without** surrounding quotes.
+*(Optional)* If you prefer storing a bcrypt hash instead of a plain password, run `npm run hash-password -- "YourPassword"` and set `MANAGER_PASSWORD_HASH='$2b$12$...'` instead of `MANAGER_PASSWORD`. Keep single quotes around `MANAGER_PASSWORD_HASH` in `.env.local` so `$` characters are not expanded; on Vercel UI, paste the raw hash without surrounding quotes.
 
 ---
 

@@ -23,8 +23,15 @@ export async function verifyManagerCredentials(
     config.username
   );
 
-  const hashToCheck = usernameMatches ? config.passwordHash : DUMMY_BCRYPT_HASH;
-  const passwordMatches = await bcrypt.compare(password, hashToCheck);
+  if (config.passwordHash) {
+    const hashToCheck = usernameMatches ? config.passwordHash : DUMMY_BCRYPT_HASH;
+    const passwordMatches = await bcrypt.compare(password, hashToCheck);
+    return usernameMatches && passwordMatches;
+  }
 
+  const passwordMatches = timingSafeStringEqual(
+    password,
+    config.plainPassword ?? ''
+  );
   return usernameMatches && passwordMatches;
 }
