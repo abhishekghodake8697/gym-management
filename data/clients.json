@@ -1,59 +1,8 @@
 {
   "version": 1,
   "nextSequence": 11,
-  "updatedAt": "2026-12-26T03:19:57+05:30",
-  "clients": [
-    {
-      "id": "GM-002",
-      "fullName": "Abhishek Ghodake",
-      "phone": "+919370475991",
-      "email": "abhishekghodake8697@gmail.com",
-      "gender": "Male",
-      "dateOfBirth": "2002-11-05",
-      "address": "",
-      "emergencyContact": "",
-      "joinDate": "2026-12-26",
-      "plan": "Half-yearly",
-      "startDate": "2026-12-26",
-      "endDate": "2027-06-25",
-      "fee": 8000,
-      "amountPaid": 8000,
-      "balanceDue": 0,
-      "paymentMode": "UPI",
-      "notes": "",
-      "consentGiven": true,
-      "consentGivenAt": "2026-12-26T01:35:02+05:30",
-      "renewalHistory": [
-        {
-          "id": "ren_b55bca5b",
-          "type": "Joined",
-          "date": "2026-12-26",
-          "plan": "Half-yearly",
-          "startDate": "2026-12-26",
-          "endDate": "2027-06-25",
-          "fee": 8000,
-          "amountPaid": 8000,
-          "balanceDue": 0,
-          "paymentMode": "UPI",
-          "createdAt": "2026-12-26T01:35:02+05:30"
-        }
-      ],
-      "paymentHistory": [
-        {
-          "id": "pay_c9749716",
-          "date": "2026-12-26",
-          "amount": 8000,
-          "paymentMode": "UPI",
-          "purpose": "Initial registration",
-          "createdAt": "2026-12-26T01:35:02+05:30"
-        }
-      ],
-      "lastRemindedOn": null,
-      "lastReminderChannel": null,
-      "createdAt": "2026-12-26T01:35:02+05:30",
-      "updatedAt": "2026-12-26T01:35:02+05:30"
-    }
-  ],
+  "updatedAt": "2026-12-26T03:20:06+05:30",
+  "clients": [],
   "broadcasts": [
     {
       "id": "bc_8876abf3",
