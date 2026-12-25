@@ -1,7 +1,7 @@
 {
   "version": 1,
   "nextSequence": 2,
-  "updatedAt": "2026-12-26T00:35:40+05:30",
+  "updatedAt": "2026-12-26T00:37:45+05:30",
   "clients": [
     {
       "id": "GM-001",
@@ -48,10 +48,10 @@
           "createdAt": "2026-12-26T00:35:40+05:30"
         }
       ],
-      "lastRemindedOn": null,
-      "lastReminderChannel": null,
+      "lastRemindedOn": "2026-12-26T00:37:45+05:30",
+      "lastReminderChannel": "WhatsApp",
       "createdAt": "2026-12-26T00:35:40+05:30",
-      "updatedAt": "2026-12-26T00:35:40+05:30"
+      "updatedAt": "2026-12-26T00:37:45+05:30"
     }
   ]
 }
