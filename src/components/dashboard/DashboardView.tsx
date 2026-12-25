@@ -66,7 +66,7 @@ export function DashboardView({
     {
       label: 'Active',
       value: summary.activeClients,
-      href: '/clients?status=valid',
+      href: '/clients',
       subtext: 'Valid memberships today',
     },
     {

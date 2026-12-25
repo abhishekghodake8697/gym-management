@@ -9,13 +9,6 @@ import { PLAN_OPTIONS } from '@/lib/domain/constants';
 import { formatPhoneDisplay } from '@/lib/domain/phone';
 import type { ClientWithStatus, MembershipPlan } from '@/lib/domain/types';
 
-export type StatusFilterValue =
-  | 'all'
-  | 'valid'
-  | 'active'
-  | 'expiring'
-  | 'expired';
-
 export type SortField =
   | 'id'
   | 'fullName'
@@ -27,7 +20,6 @@ export type SortField =
 interface ClientsTableProps {
   clients: ClientWithStatus[];
   title?: string;
-  initialStatusFilter?: StatusFilterValue;
   showControls?: boolean;
   defaultPageSize?: number;
 }
@@ -35,13 +27,10 @@ interface ClientsTableProps {
 export function ClientsTable({
   clients,
   title = 'All clients',
-  initialStatusFilter = 'all',
   showControls = true,
   defaultPageSize = 10,
 }: ClientsTableProps) {
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] =
-    useState<StatusFilterValue>(initialStatusFilter);
   const [planFilter, setPlanFilter] = useState<MembershipPlan | 'all'>('all');
   const [sortField, setSortField] = useState<SortField>('id');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
@@ -53,13 +42,6 @@ export function ClientsTable({
     const digitsOnlyQuery = query.replace(/\D/g, '');
 
     const filtered = clients.filter((client) => {
-      if (statusFilter === 'valid' && !client.isActive) return false;
-      if (statusFilter === 'active' && client.status !== 'active') return false;
-      if (statusFilter === 'expiring' && client.status !== 'expiring')
-        return false;
-      if (statusFilter === 'expired' && client.status !== 'expired')
-        return false;
-
       if (planFilter !== 'all' && client.plan !== planFilter) return false;
 
       if (!query) return true;
@@ -103,7 +85,7 @@ export function ClientsTable({
     });
 
     return sorted;
-  }, [clients, search, statusFilter, planFilter, sortField, sortDirection]);
+  }, [clients, search, planFilter, sortField, sortDirection]);
 
   const totalPages = Math.max(1, Math.ceil(filteredAndSorted.length / pageSize));
   const safePage = Math.min(page, totalPages);
@@ -147,52 +129,24 @@ export function ClientsTable({
           </div>
 
           {showControls ? (
-            <>
-              <select
-                aria-label="Filter by status"
-                value={statusFilter}
-                onChange={(e) => {
-                  setStatusFilter(e.target.value as StatusFilterValue);
-                  setPage(1);
-                }}
-                className="glass-input w-full px-3 py-2 text-sm sm:w-44"
-              >
-                <option value="all" className="bg-slate-900">
-                  All statuses
+            <select
+              aria-label="Filter by plan"
+              value={planFilter}
+              onChange={(e) => {
+                setPlanFilter(e.target.value as MembershipPlan | 'all');
+                setPage(1);
+              }}
+              className="glass-input w-full px-3 py-2 text-sm sm:w-36"
+            >
+              <option value="all" className="bg-slate-900">
+                All plans
+              </option>
+              {PLAN_OPTIONS.map((plan) => (
+                <option key={plan} value={plan} className="bg-slate-900">
+                  {plan}
                 </option>
-                <option value="valid" className="bg-slate-900">
-                  All active (valid)
-                </option>
-                <option value="active" className="bg-slate-900">
-                  Active (&gt; 60 days)
-                </option>
-                <option value="expiring" className="bg-slate-900">
-                  Expiring (≤ 60 days)
-                </option>
-                <option value="expired" className="bg-slate-900">
-                  Expired
-                </option>
-              </select>
-
-              <select
-                aria-label="Filter by plan"
-                value={planFilter}
-                onChange={(e) => {
-                  setPlanFilter(e.target.value as MembershipPlan | 'all');
-                  setPage(1);
-                }}
-                className="glass-input w-full px-3 py-2 text-sm sm:w-36"
-              >
-                <option value="all" className="bg-slate-900">
-                  All plans
-                </option>
-                {PLAN_OPTIONS.map((plan) => (
-                  <option key={plan} value={plan} className="bg-slate-900">
-                    {plan}
-                  </option>
-                ))}
-              </select>
-            </>
+              ))}
+            </select>
           ) : null}
         </div>
       </div>
@@ -203,14 +157,13 @@ export function ClientsTable({
             No clients match your search or filters.
           </p>
           <p className="mt-1 text-xs text-slate-400">
-            Try clearing the search query or switching status/plan filters.
+            Try clearing the search query or switching the plan filter.
           </p>
-          {(search || statusFilter !== 'all' || planFilter !== 'all') && (
+          {(search || planFilter !== 'all') && (
             <button
               type="button"
               onClick={() => {
                 setSearch('');
-                setStatusFilter('all');
                 setPlanFilter('all');
                 setPage(1);
               }}

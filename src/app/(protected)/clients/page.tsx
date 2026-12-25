@@ -1,9 +1,6 @@
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
-import {
-  ClientsTable,
-  type StatusFilterValue,
-} from '@/components/clients/ClientsTable';
+import { ClientsTable } from '@/components/clients/ClientsTable';
 import { GlassEmptyState, GlassErrorState } from '@/components/ui/GlassStates';
 import { requirePageSession } from '@/lib/auth/server-guard';
 import { getTodayIST } from '@/lib/dates/ist';
@@ -13,27 +10,8 @@ import { readClientStore } from '@/lib/storage/github-repo';
 
 export const dynamic = 'force-dynamic';
 
-const VALID_STATUS_FILTERS = new Set<StatusFilterValue>([
-  'all',
-  'valid',
-  'active',
-  'expiring',
-  'expired',
-]);
-
-export default async function AllClientsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ status?: string }>;
-}) {
+export default async function AllClientsPage() {
   await requirePageSession();
-  const params = await searchParams;
-  const rawStatus = params.status ?? 'all';
-  const initialStatusFilter: StatusFilterValue = VALID_STATUS_FILTERS.has(
-    rawStatus as StatusFilterValue
-  )
-    ? (rawStatus as StatusFilterValue)
-    : 'all';
 
   const todayIST = getTodayIST();
   let clients: ClientWithStatus[] = [];
@@ -86,7 +64,6 @@ export default async function AllClientsPage({
         <ClientsTable
           clients={clients}
           title="Member directory"
-          initialStatusFilter={initialStatusFilter}
           showControls={true}
           defaultPageSize={10}
         />
