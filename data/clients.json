@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "nextSequence": 2,
+  "updatedAt": "2026-12-26T00:35:40+05:30",
+  "clients": [
+    {
+      "id": "GM-001",
+      "fullName": "Abhishek Ghodake",
+      "phone": "+919370475991",
+      "email": "abhishekghodake8697@gmail.com",
+      "gender": "Male",
+      "dateOfBirth": "2002-11-05",
+      "address": "Cosmos Park, Thane",
+      "emergencyContact": "",
+      "joinDate": "2026-12-25",
+      "plan": "Half-yearly",
+      "startDate": "2026-12-25",
+      "endDate": "2027-06-24",
+      "fee": 8000,
+      "amountPaid": 8000,
+      "balanceDue": 0,
+      "paymentMode": "UPI",
+      "notes": "",
+      "consentGiven": true,
+      "consentGivenAt": "2026-12-26T00:35:40+05:30",
+      "renewalHistory": [
+        {
+          "id": "ren_f0d8af6d",
+          "type": "Joined",
+          "date": "2026-12-25",
+          "plan": "Half-yearly",
+          "startDate": "2026-12-25",
+          "endDate": "2027-06-24",
+          "fee": 8000,
+          "amountPaid": 8000,
+          "balanceDue": 0,
+          "paymentMode": "UPI",
+          "createdAt": "2026-12-26T00:35:40+05:30"
+        }
+      ],
+      "paymentHistory": [
+        {
+          "id": "pay_0a025989",
+          "date": "2026-12-25",
+          "amount": 8000,
+          "paymentMode": "UPI",
+          "purpose": "Initial registration",
+          "createdAt": "2026-12-26T00:35:40+05:30"
+        }
+      ],
+      "lastRemindedOn": null,
+      "lastReminderChannel": null,
+      "createdAt": "2026-12-26T00:35:40+05:30",
+      "updatedAt": "2026-12-26T00:35:40+05:30"
+    }
+  ]
+}
