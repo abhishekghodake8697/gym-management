@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ArrowUpDown,
   ChevronLeft,
@@ -86,10 +86,16 @@ export function ClientsTable({
   const { showToast } = useToast();
   const todayIST = propTodayIST || getTodayIST();
 
-  const [rows, setRows] = useState<ClientWithStatus[]>(propClients);
-  useEffect(() => {
-    setRows(propClients);
-  }, [propClients]);
+  const [patchedById, setPatchedById] = useState<
+    Record<string, ClientWithStatus>
+  >({});
+  const [deletedIds, setDeletedIds] = useState<Set<string>>(() => new Set());
+
+  const rows = useMemo(() => {
+    return propClients
+      .filter((client) => !deletedIds.has(client.id))
+      .map((client) => patchedById[client.id] ?? client);
+  }, [propClients, patchedById, deletedIds]);
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] =
@@ -240,8 +246,11 @@ export function ClientsTable({
   }
 
   function applyUpdatedClient(updated: ClientWithStatus) {
-    setRows((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
-    onClientUpdated?.(updated);
+    if (onClientUpdated) {
+      onClientUpdated(updated);
+    } else {
+      setPatchedById((prev) => ({ ...prev, [updated.id]: updated }));
+    }
   }
 
   async function handleWhatsAppAction(client: ClientWithStatus) {
@@ -339,8 +348,11 @@ export function ClientsTable({
       }
 
       const deletedId = deleteTarget.id;
-      setRows((prev) => prev.filter((c) => c.id !== deletedId));
-      onClientDeleted?.(deletedId);
+      if (onClientDeleted) {
+        onClientDeleted(deletedId);
+      } else {
+        setDeletedIds((prev) => new Set(prev).add(deletedId));
+      }
       showToast({
         variant: 'success',
         title: `Deleted ${deleteTarget.fullName} (${deletedId})`,

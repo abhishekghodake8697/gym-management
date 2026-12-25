@@ -52,8 +52,10 @@ function getStorageConfig(): GitHubStorageConfig {
 }
 
 function createOctokit(token: string): Octokit {
+  const baseUrl = process.env.GITHUB_API_URL?.trim() || undefined;
   return new Octokit({
     auth: token,
+    ...(baseUrl ? { baseUrl } : {}),
     request: {
       fetch: (url: RequestInfo | URL, options?: RequestInit) =>
         fetch(url, { ...options, cache: 'no-store' }),

@@ -47,7 +47,7 @@ export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
   }
 
   return (
-    <header className="mx-auto w-full max-w-6xl px-4 pt-5 sm:px-6">
+    <header className="mx-auto w-full max-w-6xl shrink-0 px-4 sm:px-6">
       <nav
         aria-label="Primary"
         className="glass-card flex items-center justify-between px-5 py-3.5"

@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export default function NotFoundPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
+    <main className="flex min-h-[100dvh] items-center justify-center px-4">
       <div className="glass-card max-w-md p-8 text-center">
         <p className="text-xs font-semibold uppercase tracking-widest text-teal-300">
           404

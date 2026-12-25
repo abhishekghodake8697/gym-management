@@ -1,5 +1,6 @@
 import React from 'react';
 import { Navbar } from '@/components/layout/Navbar';
+import { ScrollResetContainer } from '@/components/layout/ScrollResetContainer';
 import { requirePageSession } from '@/lib/auth/server-guard';
 import { getGymName } from '@/lib/domain/reminders';
 
@@ -14,11 +15,19 @@ export default async function ProtectedLayout({
   const gymName = getGymName();
 
   return (
-    <div className="min-h-screen pb-14">
+    <div
+      className="box-border flex h-[100dvh] flex-col overflow-hidden"
+      style={{
+        paddingBlock: 'var(--page-gap)',
+        gap: 'clamp(12px, 2vh, 20px)',
+      }}
+    >
       <Navbar gymName={gymName} />
-      <main className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
-        {children}
-      </main>
+      <ScrollResetContainer>
+        <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          {children}
+        </main>
+      </ScrollResetContainer>
     </div>
   );
 }

@@ -15,7 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className="min-h-screen text-slate-100 antialiased selection:bg-teal-300/30 selection:text-teal-100">
+      <body className="text-slate-100 antialiased selection:bg-teal-300/30 selection:text-teal-100">
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

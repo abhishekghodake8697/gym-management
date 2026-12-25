@@ -18,6 +18,14 @@ interface MenuCoords {
   alignRight?: boolean;
 }
 
+function isTriggerClippedInScrollHost(triggerEl: HTMLElement): boolean {
+  const scrollHost = triggerEl.closest('[data-scroll-container="protected"]');
+  if (!scrollHost) return false;
+  const triggerRect = triggerEl.getBoundingClientRect();
+  const hostRect = scrollHost.getBoundingClientRect();
+  return triggerRect.bottom <= hostRect.top || triggerRect.top >= hostRect.bottom;
+}
+
 function computeMenuCoords(
   triggerEl: HTMLElement,
   estimatedHeight: number,
@@ -86,6 +94,10 @@ export function GlassSelect<T extends string>({
 
     function updatePosition() {
       if (!triggerRef.current) return;
+      if (isTriggerClippedInScrollHost(triggerRef.current)) {
+        setOpen(false);
+        return;
+      }
       const hasDescriptions = options.some((o) => Boolean(o.description));
       const estRowHeight = hasDescriptions ? 54 : 42;
       const estimatedHeight = Math.min(340, options.length * estRowHeight + 16);
@@ -311,6 +323,10 @@ export function GlassActionMenu({
 
     function updatePosition() {
       if (!triggerRef.current) return;
+      if (isTriggerClippedInScrollHost(triggerRef.current)) {
+        setOpen(false);
+        return;
+      }
       const estHeight = Math.min(340, items.length * 42 + 16);
       setCoords(computeMenuCoords(triggerRef.current, estHeight, menuWidth, true));
     }

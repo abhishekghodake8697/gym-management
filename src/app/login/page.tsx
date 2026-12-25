@@ -48,7 +48,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-12">
+    <main className="flex min-h-[100dvh] items-center justify-center px-4 py-8">
       <div className="glass-card w-full max-w-[380px] p-7 sm:p-8">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white">
