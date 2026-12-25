@@ -14,6 +14,7 @@ import { ClientForm } from '@/components/clients/ClientForm';
 import { RenewFormCard } from '@/components/clients/RenewFormCard';
 import { useToast } from '@/components/layout/ToastProvider';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { ExportExcelButton } from '@/components/ui/ExportExcelButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import {
   formatDisplayDate,
@@ -273,6 +274,13 @@ export function ClientProfileView({
               <Mail className="h-3.5 w-3.5 text-teal-300" />
               {sendingEmail ? 'Sending...' : 'Email reminder'}
             </button>
+
+            <ExportExcelButton
+              label="Export Excel"
+              clientId={client.id}
+              className="px-3.5 py-2 text-xs"
+              successSubtitle={`Exported ${client.fullName}'s profile & history.`}
+            />
 
             <button
               type="button"

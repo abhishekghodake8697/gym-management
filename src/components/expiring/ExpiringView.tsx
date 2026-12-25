@@ -13,6 +13,7 @@ import { RenewFormCard } from '@/components/clients/RenewFormCard';
 import { useToast } from '@/components/layout/ToastProvider';
 import { DaysCircleBadge } from '@/components/ui/StatusBadge';
 import { formatDisplayDate, formatISTTimestamp } from '@/lib/dates/ist';
+import { downloadExcelFile } from '@/lib/client/download-excel';
 import { buildWhatsAppReminderUrl } from '@/lib/domain/reminders';
 import type { ClientWithStatus } from '@/lib/domain/types';
 
@@ -68,25 +69,7 @@ export function ExpiringView({
   async function handleExportExcel() {
     setExporting(true);
     try {
-      const res = await fetch(`/api/export?filter=${activeTab}`, {
-        cache: 'no-store',
-      });
-      if (!res.ok) {
-        const errData = (await res.json().catch(() => ({}))) as {
-          error?: string;
-        };
-        throw new Error(errData.error || 'Failed to generate Excel export.');
-      }
-
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = `tungsten-fitness-${activeTab === 'expired' ? 'already-expired' : `expiring-${activeTab}d`}-${todayIST}.xlsx`;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      URL.revokeObjectURL(url);
+      await downloadExcelFile({ filter: activeTab });
 
       showToast({
         variant: 'success',

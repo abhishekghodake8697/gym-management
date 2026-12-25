@@ -302,6 +302,8 @@ export interface ActionMenuItem {
 interface GlassActionMenuProps {
   label?: string;
   ariaLabel?: string;
+  icon?: React.ReactNode;
+  triggerClassName?: string;
   items: readonly ActionMenuItem[];
   menuWidth?: number;
 }
@@ -309,6 +311,8 @@ interface GlassActionMenuProps {
 export function GlassActionMenu({
   label = 'Actions',
   ariaLabel = 'Client actions',
+  icon,
+  triggerClassName = '',
   items,
   menuWidth = 224,
 }: GlassActionMenuProps) {
@@ -389,9 +393,12 @@ export function GlassActionMenu({
           open
             ? 'border-[#7aeacf]/75 bg-[#0b1021]/90 text-white shadow-[0_0_0_3px_rgba(122,234,207,0.14)]'
             : 'border-white/13 bg-white/[0.065] text-slate-100 hover:border-white/24 hover:bg-white/[0.11]'
-        }`}
+        } ${triggerClassName}`}
       >
-        <span>{label}</span>
+        <span className="inline-flex items-center gap-1.5">
+          {icon}
+          <span>{label}</span>
+        </span>
         <span aria-hidden="true" className="text-[8px] leading-none text-slate-300">
           {open ? '▲' : '▼'}
         </span>

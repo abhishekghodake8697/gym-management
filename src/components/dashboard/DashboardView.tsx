@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useMemo, useState } from 'react';
 import { ArrowRight, Plus, RefreshCw, UserPlus } from 'lucide-react';
 import { ClientsTable } from '@/components/clients/ClientsTable';
+import { ExportExcelButton } from '@/components/ui/ExportExcelButton';
 import {
   GlassEmptyState,
   GlassErrorState,
@@ -133,7 +134,13 @@ export function DashboardView({
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <ExportExcelButton
+            label="Export Excel"
+            filter="all"
+            disabled={clients.length === 0}
+            className="px-3.5 py-2 text-xs"
+          />
           <button
             type="button"
             disabled={refreshing}

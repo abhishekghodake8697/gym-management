@@ -12,6 +12,7 @@ import {
 import { RenewFormCard } from '@/components/clients/RenewFormCard';
 import { useToast } from '@/components/layout/ToastProvider';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { ExportExcelButton } from '@/components/ui/ExportExcelButton';
 import {
   type ActionMenuItem,
   type DropdownOption,
@@ -474,6 +475,16 @@ export function ClientsTable({
                   }}
                 />
               </div>
+
+              <ExportExcelButton
+                label="Export Excel"
+                filter={statusFilter}
+                plan={planFilter}
+                q={search}
+                disabled={filteredAndSorted.length === 0}
+                className="w-full px-3.5 py-2.5 text-sm sm:w-auto"
+                successSubtitle={`Exported ${filteredAndSorted.length} ${filteredAndSorted.length === 1 ? 'client' : 'clients'}.`}
+              />
             </>
           ) : null}
         </div>

@@ -3,8 +3,13 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Menu, Plus, X } from 'lucide-react';
+import { Download, Menu, Plus, X } from 'lucide-react';
 import { useToast } from '@/components/layout/ToastProvider';
+import {
+  type ActionMenuItem,
+  GlassActionMenu,
+} from '@/components/ui/GlassDropdown';
+import { downloadExcelFile } from '@/lib/client/download-excel';
 
 export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
   const pathname = usePathname();
@@ -22,10 +27,64 @@ export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/';
     if (href === '/clients') {
-      return pathname === '/clients' || (pathname.startsWith('/clients/') && pathname !== '/clients/new');
+      return (
+        pathname === '/clients' ||
+        (pathname.startsWith('/clients/') && pathname !== '/clients/new')
+      );
     }
     return pathname.startsWith(href);
   };
+
+  async function runExport(filter: string, label: string) {
+    try {
+      const filename = await downloadExcelFile({ filter });
+      showToast({
+        variant: 'success',
+        title: `Downloaded ${label}`,
+        description: filename,
+      });
+    } catch (err) {
+      showToast({
+        variant: 'error',
+        title: 'Excel export failed',
+        description:
+          err instanceof Error ? err.message : 'Unable to export spreadsheet.',
+      });
+    }
+  }
+
+  const exportMenuItems: readonly ActionMenuItem[] = [
+    {
+      id: 'all',
+      label: 'All clients (.xlsx)',
+      onSelect: () => void runExport('all', 'all clients'),
+    },
+    {
+      id: 'active',
+      label: 'Active clients (.xlsx)',
+      onSelect: () => void runExport('active', 'active clients'),
+    },
+    {
+      id: '60',
+      label: 'Expiring in 60 days (.xlsx)',
+      onSelect: () => void runExport('60', 'expiring in 60 days'),
+    },
+    {
+      id: '30',
+      label: 'Expiring in 30 days (.xlsx)',
+      onSelect: () => void runExport('30', 'expiring in 30 days'),
+    },
+    {
+      id: '7',
+      label: 'Expiring in 7 days (.xlsx)',
+      onSelect: () => void runExport('7', 'expiring in 7 days'),
+    },
+    {
+      id: 'expired',
+      label: 'Already expired (.xlsx)',
+      onSelect: () => void runExport('expired', 'already expired'),
+    },
+  ];
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -60,7 +119,7 @@ export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
         </Link>
 
         {/* Desktop navigation */}
-        <div className="hidden items-center gap-2.5 md:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
           {navItems.map((item) => {
             const active = isActive(item.href);
             return (
@@ -77,6 +136,15 @@ export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
               </Link>
             );
           })}
+
+          <GlassActionMenu
+            label="Export Excel"
+            ariaLabel="Export Excel options"
+            icon={<Download className="h-4 w-4 text-teal-300" />}
+            triggerClassName="!px-3.5 !py-2 !text-sm !border-white/12 !bg-white/6 hover:!bg-white/11"
+            menuWidth={230}
+            items={exportMenuItems}
+          />
 
           <Link
             href="/clients/new"
@@ -96,21 +164,21 @@ export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
           </button>
         </div>
 
-        {/* Mobile menu trigger */}
+        {/* Tablet & Mobile menu trigger */}
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
           aria-label="Toggle navigation menu"
-          className="btn-glass inline-flex items-center justify-center p-2 md:hidden"
+          className="btn-glass inline-flex items-center justify-center p-2 lg:hidden"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </nav>
 
-      {/* Mobile drawer */}
+      {/* Tablet & Mobile drawer */}
       {mobileOpen ? (
-        <div className="glass-card mt-2.5 flex flex-col gap-2 p-3 md:hidden">
+        <div className="glass-card mt-2.5 flex flex-col gap-2 p-3 lg:hidden">
           {navItems.map((item) => {
             const active = isActive(item.href);
             return (
@@ -128,6 +196,28 @@ export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
               </Link>
             );
           })}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              void runExport('all', 'all clients');
+            }}
+            className="btn-glass inline-flex items-center gap-2 px-3.5 py-2.5 text-left text-sm font-medium"
+          >
+            <Download className="h-4 w-4 text-teal-300" />
+            Export all clients (.xlsx)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              void runExport('60', 'expiring in 60 days');
+            }}
+            className="btn-glass inline-flex items-center gap-2 px-3.5 py-2.5 text-left text-sm font-medium"
+          >
+            <Download className="h-4 w-4 text-amber-300" />
+            Export expiring 60d (.xlsx)
+          </button>
           <Link
             href="/clients/new"
             onClick={() => setMobileOpen(false)}
@@ -140,7 +230,7 @@ export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
             type="button"
             disabled={loggingOut}
             onClick={handleLogout}
-            className="btn-glass px-3.5 py-2.5 text-sm font-medium text-left"
+            className="btn-glass px-3.5 py-2.5 text-left text-sm font-medium"
           >
             {loggingOut ? 'Signing out...' : 'Log out'}
           </button>
