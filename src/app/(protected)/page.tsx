@@ -1,0 +1,47 @@
+import { DashboardView } from '@/components/dashboard/DashboardView';
+import { requirePageSession } from '@/lib/auth/server-guard';
+import { getTodayIST } from '@/lib/dates/ist';
+import {
+  computeDashboardSummary,
+  enrichClients,
+} from '@/lib/domain/clients-service';
+import type { ClientWithStatus, DashboardSummary } from '@/lib/domain/types';
+import { readClientStore } from '@/lib/storage/github-repo';
+
+export const dynamic = 'force-dynamic';
+
+export default async function DashboardPage() {
+  await requirePageSession();
+  const todayIST = getTodayIST();
+
+  let clients: ClientWithStatus[] = [];
+  let summary: DashboardSummary = {
+    totalClients: 0,
+    activeClients: 0,
+    expiringSoonClients: 0,
+    expiredClients: 0,
+    totalBalanceDue: 0,
+    recentRegistrations: [],
+    todayIST,
+  };
+  let loadError: string | null = null;
+
+  try {
+    const { store } = await readClientStore();
+    clients = enrichClients(store.clients, todayIST);
+    summary = computeDashboardSummary(store.clients, todayIST);
+  } catch (err) {
+    loadError =
+      err instanceof Error
+        ? err.message
+        : 'Unable to fetch data from GitHub storage.';
+  }
+
+  return (
+    <DashboardView
+      initialClients={clients}
+      initialSummary={summary}
+      initialError={loadError}
+    />
+  );
+}
