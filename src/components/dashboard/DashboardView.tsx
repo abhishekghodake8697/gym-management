@@ -12,13 +12,18 @@ import {
 } from '@/components/ui/GlassStates';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatDisplayDate, formatINR } from '@/lib/dates/ist';
-import type { ClientWithStatus, DashboardSummary } from '@/lib/domain/types';
+import type {
+  ClientWithStatus,
+  DashboardSummary,
+  UserPermissions,
+} from '@/lib/domain/types';
 
 interface DashboardViewProps {
   initialClients: ClientWithStatus[];
   initialSummary: DashboardSummary;
   initialError?: string | null;
   gymName?: string;
+  permissions?: UserPermissions;
 }
 
 function deriveSummary(
@@ -56,6 +61,12 @@ export function DashboardView({
   initialSummary,
   initialError = null,
   gymName = 'Tungsten Fitness',
+  permissions = {
+    canDeleteClients: true,
+    canExportExcel: true,
+    canBroadcast: true,
+    canManageLogins: false,
+  },
 }: DashboardViewProps) {
   const [clients, setClients] = useState<ClientWithStatus[]>(initialClients);
   const [todayIST, setTodayIST] = useState<string>(initialSummary.todayIST);
@@ -137,12 +148,14 @@ export function DashboardView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <ExportExcelButton
-            label="Export Excel"
-            filter="all"
-            disabled={clients.length === 0}
-            className="px-3.5 py-2 text-xs"
-          />
+          {permissions.canExportExcel ? (
+            <ExportExcelButton
+              label="Export Excel"
+              filter="all"
+              disabled={clients.length === 0}
+              className="px-3.5 py-2 text-xs"
+            />
+          ) : null}
           <button
             type="button"
             disabled={refreshing}
@@ -270,6 +283,7 @@ export function DashboardView({
             defaultPageSize={10}
             todayIST={todayIST}
             gymName={gymName}
+            permissions={permissions}
             onClientUpdated={(updated) =>
               setClients((prev) =>
                 prev.map((c) => (c.id === updated.id ? updated : c))

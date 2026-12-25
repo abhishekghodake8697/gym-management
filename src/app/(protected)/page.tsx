@@ -13,7 +13,7 @@ import { readClientStore } from '@/lib/storage/github-repo';
 export const dynamic = 'force-dynamic';
 
 export default async function DashboardPage() {
-  await requirePageSession();
+  const auth = await requirePageSession();
   const todayIST = getTodayIST();
   const gymName = getGymName();
 
@@ -44,6 +44,7 @@ export default async function DashboardPage() {
       initialSummary={summary}
       initialError={loadError}
       gymName={gymName}
+      permissions={auth.permissions}
     />
   );
 }

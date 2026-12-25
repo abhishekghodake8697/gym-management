@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireApiSession } from '@/lib/auth/server-guard';
+import { requireOwnerApiSession } from '@/lib/auth/server-guard';
 import { retryBroadcastDeliveries } from '@/lib/domain/broadcast-service';
 import { sendReminderEmail } from '@/lib/email/mailer';
 import { logServerError } from '@/lib/server/error-log';
@@ -14,7 +14,7 @@ export async function POST(
   _request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireApiSession();
+  const auth = await requireOwnerApiSession();
   if (auth.errorResponse) {
     return auth.errorResponse;
   }

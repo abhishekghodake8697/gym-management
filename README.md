@@ -101,6 +101,13 @@ MANAGER_PASSWORD=admin123
 
 *(Optional)* If you prefer storing a bcrypt hash instead of a plain password, run `npm run hash-password -- "YourPassword"` and set `MANAGER_PASSWORD_HASH='$2b$12$...'` instead of `MANAGER_PASSWORD`. Keep single quotes around `MANAGER_PASSWORD_HASH` in `.env.local` so `$` characters are not expanded; on Vercel UI, paste the raw hash without surrounding quotes.
 
+### System Admin Panel (`/sys-admin-panel`) & Floor Manager Accounts
+- Navigate directly to `/sys-admin-panel` (it is never linked anywhere inside the gym app).
+- Configure `SYS_ADMIN_KEY` in `.env.local` / Vercel Environment Variables using a long random secret key (generated automatically by `npm run hash-password`). Never expose this key in frontend code (`NEXT_PUBLIC_*`).
+- Admin authentication is rate-limited on the server and issues a short-lived (15-minute), signed `HttpOnly; SameSite=Strict; Secure` cookie (`sys_admin_session`).
+- Floor manager credentials (`bcrypt`-hashed passwords) and audit logs (recording who was added, edited, enabled, disabled, password-reset, or deleted, and when) are stored in `data/floor-managers.json` inside your private GitHub data repo.
+- Floor managers sign in on the normal `/login` page, must replace their temporary password on first login (`/change-password`), and have server-enforced access to view/add/edit clients, renew memberships, record payments, and send individual reminders—while deleting clients, Excel export, broadcasts, and login management remain restricted to the gym owner (`owner`) or System Admin Panel.
+
 ---
 
 ## 3. Email (SMTP) Setup for Reminders
@@ -152,5 +159,5 @@ Gym Desk uses **Nodemailer** on the server to send renewal reminder emails.
 
 1. Push the application code repository to GitHub (or import via Vercel CLI).
 2. In Vercel, click **Add New → Project** and select your code repository.
-3. Under **Environment Variables**, add every key from `.env.example` (`MANAGER_USERNAME`, `MANAGER_PASSWORD_HASH` without outer single quotes, `AUTH_SESSION_SECRET`, `GITHUB_TOKEN`, `GITHUB_OWNER`, `GITHUB_DATA_REPO`, `GITHUB_DATA_BRANCH`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `GYM_NAME`).
+3. Under **Environment Variables**, add every key from `.env.example` (`MANAGER_USERNAME`, `MANAGER_PASSWORD_HASH` without outer single quotes, `AUTH_SESSION_SECRET`, `SYS_ADMIN_KEY`, `GITHUB_TOKEN`, `GITHUB_OWNER`, `GITHUB_DATA_REPO`, `GITHUB_DATA_BRANCH`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `GYM_NAME`).
 4. Deploy. All pages and API routes run dynamically on the server in UTC while calculating every client date and expiry in `Asia/Kolkata` (`IST`), and your `GITHUB_TOKEN` never reaches the browser.

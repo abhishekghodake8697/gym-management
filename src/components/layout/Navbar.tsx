@@ -11,8 +11,20 @@ import {
 } from '@/components/ui/GlassDropdown';
 import { TAB_SESSION_KEY } from '@/lib/auth/tab-session';
 import { downloadExcelFile } from '@/lib/client/download-excel';
+import type { UserPermissions } from '@/lib/domain/types';
 
-export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
+export function Navbar({
+  gymName = 'Tungsten Fitness',
+  permissions = {
+    canDeleteClients: true,
+    canExportExcel: true,
+    canBroadcast: true,
+    canManageLogins: false,
+  },
+}: {
+  gymName?: string;
+  permissions?: UserPermissions;
+}) {
   const pathname = usePathname();
   const { showToast } = useToast();
   const [loggingOut, setLoggingOut] = useState(false);
@@ -22,7 +34,9 @@ export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
     { href: '/', label: 'Dashboard' },
     { href: '/clients', label: 'All clients' },
     { href: '/expiring', label: 'Expiring soon' },
-    { href: '/broadcast', label: 'Broadcast' },
+    ...(permissions.canBroadcast
+      ? [{ href: '/broadcast', label: 'Broadcast' }]
+      : []),
   ];
 
   const isActive = (href: string) => {
@@ -146,14 +160,16 @@ export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
             );
           })}
 
-          <GlassActionMenu
-            label="Export Excel"
-            ariaLabel="Export Excel options"
-            icon={<Download className="h-3.5 w-3.5 text-teal-300 xl:h-4 xl:w-4" />}
-            triggerClassName="whitespace-nowrap !px-2.5 !py-1.5 !text-xs xl:!px-3.5 xl:!py-2 xl:!text-sm !border-white/12 !bg-white/6 hover:!bg-white/11"
-            menuWidth={230}
-            items={exportMenuItems}
-          />
+          {permissions.canExportExcel ? (
+            <GlassActionMenu
+              label="Export Excel"
+              ariaLabel="Export Excel options"
+              icon={<Download className="h-3.5 w-3.5 text-teal-300 xl:h-4 xl:w-4" />}
+              triggerClassName="whitespace-nowrap !px-2.5 !py-1.5 !text-xs xl:!px-3.5 xl:!py-2 xl:!text-sm !border-white/12 !bg-white/6 hover:!bg-white/11"
+              menuWidth={230}
+              items={exportMenuItems}
+            />
+          ) : null}
 
           <Link
             href="/clients/new"
@@ -205,28 +221,32 @@ export function Navbar({ gymName = 'Tungsten Fitness' }: { gymName?: string }) {
               </Link>
             );
           })}
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              void runExport('all', 'all clients');
-            }}
-            className="btn-glass inline-flex items-center gap-2 px-3.5 py-2.5 text-left text-sm font-medium"
-          >
-            <Download className="h-4 w-4 text-teal-300" />
-            Export all clients (.xlsx)
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              void runExport('60', 'expiring in 60 days');
-            }}
-            className="btn-glass inline-flex items-center gap-2 px-3.5 py-2.5 text-left text-sm font-medium"
-          >
-            <Download className="h-4 w-4 text-amber-300" />
-            Export expiring 60d (.xlsx)
-          </button>
+          {permissions.canExportExcel ? (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  void runExport('all', 'all clients');
+                }}
+                className="btn-glass inline-flex items-center gap-2 px-3.5 py-2.5 text-left text-sm font-medium"
+              >
+                <Download className="h-4 w-4 text-teal-300" />
+                Export all clients (.xlsx)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  void runExport('60', 'expiring in 60 days');
+                }}
+                className="btn-glass inline-flex items-center gap-2 px-3.5 py-2.5 text-left text-sm font-medium"
+              >
+                <Download className="h-4 w-4 text-amber-300" />
+                Export expiring 60d (.xlsx)
+              </button>
+            </>
+          ) : null}
           <Link
             href="/clients/new"
             onClick={() => setMobileOpen(false)}

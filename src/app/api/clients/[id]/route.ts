@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireApiSession } from '@/lib/auth/server-guard';
+import {
+  requireApiSession,
+  requireOwnerApiSession,
+} from '@/lib/auth/server-guard';
 import { getTodayIST } from '@/lib/dates/ist';
 import {
   applyClientDeletion,
@@ -128,7 +131,7 @@ export async function DELETE(
   _request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireApiSession();
+  const auth = await requireOwnerApiSession();
   if (auth.errorResponse) {
     return auth.errorResponse;
   }

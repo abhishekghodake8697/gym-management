@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireApiSession } from '@/lib/auth/server-guard';
+import { requireOwnerApiSession } from '@/lib/auth/server-guard';
 import {
   buildBroadcastEmailContent,
   buildBroadcastWhatsAppUrl,
@@ -14,7 +14,7 @@ import { logServerError } from '@/lib/server/error-log';
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
-  const auth = await requireApiSession();
+  const auth = await requireOwnerApiSession();
   if (auth.errorResponse) {
     return auth.errorResponse;
   }

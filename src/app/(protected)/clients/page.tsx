@@ -27,7 +27,7 @@ export default async function AllClientsPage({
 }: {
   searchParams: Promise<{ status?: string }>;
 }) {
-  await requirePageSession();
+  const auth = await requirePageSession();
   const params = await searchParams;
   const rawStatus = params.status ?? 'all';
   const initialStatusFilter: StatusFilterValue = VALID_STATUS_FILTERS.has(
@@ -91,6 +91,7 @@ export default async function AllClientsPage({
           defaultPageSize={10}
           todayIST={todayIST}
           gymName={gymName}
+          permissions={auth.permissions}
         />
       )}
     </div>

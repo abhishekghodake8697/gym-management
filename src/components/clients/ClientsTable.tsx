@@ -24,7 +24,11 @@ import { formatDisplayDate, formatINR, getTodayIST } from '@/lib/dates/ist';
 import { PLAN_DROPDOWN_OPTIONS } from '@/lib/domain/constants';
 import { formatPhoneDisplay } from '@/lib/domain/phone';
 import { buildWhatsAppReminderUrl } from '@/lib/domain/reminders';
-import type { ClientWithStatus, MembershipPlan } from '@/lib/domain/types';
+import type {
+  ClientWithStatus,
+  MembershipPlan,
+  UserPermissions,
+} from '@/lib/domain/types';
 
 export type StatusFilterValue = 'all' | 'active' | 'expiring' | 'expired';
 
@@ -50,6 +54,7 @@ interface ClientsTableProps {
   defaultPageSize?: number;
   todayIST?: string;
   gymName?: string;
+  permissions?: UserPermissions;
   onClientUpdated?: (updated: ClientWithStatus) => void;
   onClientDeleted?: (deletedId: string) => void;
 }
@@ -80,6 +85,12 @@ export function ClientsTable({
   defaultPageSize = 10,
   todayIST: propTodayIST,
   gymName = 'Tungsten Fitness',
+  permissions = {
+    canDeleteClients: true,
+    canExportExcel: true,
+    canBroadcast: true,
+    canManageLogins: false,
+  },
   onClientUpdated,
   onClientDeleted,
 }: ClientsTableProps) {
@@ -400,12 +411,16 @@ export function ClientsTable({
         disabled: !client.email,
         onSelect: () => void handleEmailAction(client),
       },
-      {
-        id: 'delete',
-        label: 'Delete client',
-        destructive: true,
-        onSelect: () => setDeleteTarget(client),
-      },
+      ...(permissions.canDeleteClients
+        ? [
+            {
+              id: 'delete',
+              label: 'Delete client',
+              destructive: true,
+              onSelect: () => setDeleteTarget(client),
+            },
+          ]
+        : []),
     ];
   }
 
@@ -478,15 +493,17 @@ export function ClientsTable({
                 />
               </div>
 
-              <ExportExcelButton
-                label="Export Excel"
-                filter={statusFilter}
-                plan={planFilter}
-                q={search}
-                disabled={filteredAndSorted.length === 0}
-                className="w-full px-3.5 py-2.5 text-sm sm:w-auto"
-                successSubtitle={`Exported ${filteredAndSorted.length} ${filteredAndSorted.length === 1 ? 'client' : 'clients'}.`}
-              />
+              {permissions.canExportExcel ? (
+                <ExportExcelButton
+                  label="Export Excel"
+                  filter={statusFilter}
+                  plan={planFilter}
+                  q={search}
+                  disabled={filteredAndSorted.length === 0}
+                  className="w-full px-3.5 py-2.5 text-sm sm:w-auto"
+                  successSubtitle={`Exported ${filteredAndSorted.length} ${filteredAndSorted.length === 1 ? 'client' : 'clients'}.`}
+                />
+              ) : null}
             </>
           ) : null}
         </div>
@@ -713,19 +730,21 @@ export function ClientsTable({
         </div>
       ) : null}
 
-      <ConfirmDialog
-        open={Boolean(deleteTarget)}
-        title={
-          deleteTarget
-            ? `Remove ${deleteTarget.fullName} from the client list?`
-            : 'Remove client'
-        }
-        description="This also removes their membership and payment history."
-        confirmLabel="Remove"
-        loading={deleting}
-        onConfirm={handleConfirmDelete}
-        onCancel={() => setDeleteTarget(null)}
-      />
+      {permissions.canDeleteClients ? (
+        <ConfirmDialog
+          open={Boolean(deleteTarget)}
+          title={
+            deleteTarget
+              ? `Remove ${deleteTarget.fullName} from the client list?`
+              : 'Remove client'
+          }
+          description="This also removes their membership and payment history."
+          confirmLabel="Remove"
+          loading={deleting}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setDeleteTarget(null)}
+        />
+      ) : null}
     </section>
   );
 }

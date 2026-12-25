@@ -55,6 +55,7 @@ export function LoginForm({
 
       const data = (await response.json().catch(() => ({}))) as {
         error?: string;
+        mustChangePassword?: boolean;
       };
 
       if (!response.ok) {
@@ -69,7 +70,7 @@ export function LoginForm({
         // Ignore storage errors
       }
 
-      window.location.replace('/');
+      window.location.replace(data.mustChangePassword ? '/change-password' : '/');
     } catch {
       setError("Couldn't sign in. Check your connection and try again.");
       setSubmitting(false);

@@ -3,18 +3,31 @@ import {
   INACTIVITY_TIMEOUT_SECONDS,
   SESSION_COOKIE_NAME,
 } from '@/lib/auth/config';
+import type { UserRole } from '@/lib/domain/types';
 
 export interface SessionPayload {
   sub: string;
+  role: UserRole;
+  uid?: string;
+  sv?: number;
+  mcp?: boolean;
   iat: number;
   lastActivity: number;
   exp: number;
 }
 
+export interface SignSessionIdentity {
+  sub: string;
+  role: UserRole;
+  uid?: string;
+  sv?: number;
+  mcp?: boolean;
+}
+
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
 
-function toBase64Url(bytes: Uint8Array): string {
+export function toBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (let i = 0; i < bytes.length; i++) {
     binary += String.fromCharCode(bytes[i]);
@@ -22,7 +35,7 @@ function toBase64Url(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-function fromBase64Url(str: string): Uint8Array {
+export function fromBase64Url(str: string): Uint8Array {
   const padded = str.replace(/-/g, '+').replace(/_/g, '/');
   const padLength = (4 - (padded.length % 4)) % 4;
   const base64 = padded + '='.repeat(padLength);
@@ -34,7 +47,7 @@ function fromBase64Url(str: string): Uint8Array {
   return bytes;
 }
 
-async function importHmacKey(secret: string): Promise<CryptoKey> {
+export async function importHmacKey(secret: string): Promise<CryptoKey> {
   return globalThis.crypto.subtle.importKey(
     'raw',
     textEncoder.encode(secret),
@@ -44,19 +57,10 @@ async function importHmacKey(secret: string): Promise<CryptoKey> {
   );
 }
 
-export async function signSessionToken(
-  username: string,
-  nowSeconds: number = Math.floor(Date.now() / 1000),
-  timeoutSeconds: number = INACTIVITY_TIMEOUT_SECONDS
-): Promise<{ token: string; expiresAt: number }> {
-  const secret = getSessionSecret();
-  const payload: SessionPayload = {
-    sub: username,
-    iat: nowSeconds,
-    lastActivity: nowSeconds,
-    exp: nowSeconds + timeoutSeconds,
-  };
-
+export async function signHmacJson(
+  payload: object,
+  secret: string
+): Promise<string> {
   const payloadB64 = toBase64Url(textEncoder.encode(JSON.stringify(payload)));
   const key = await importHmacKey(secret);
   const signatureBuffer = await globalThis.crypto.subtle.sign(
@@ -65,17 +69,13 @@ export async function signSessionToken(
     textEncoder.encode(payloadB64)
   );
   const sigB64 = toBase64Url(new Uint8Array(signatureBuffer));
-
-  return {
-    token: `${payloadB64}.${sigB64}`,
-    expiresAt: payload.exp,
-  };
+  return `${payloadB64}.${sigB64}`;
 }
 
-export async function verifySessionToken(
+export async function verifyHmacJson<T>(
   token: string | undefined | null,
-  nowSeconds: number = Math.floor(Date.now() / 1000)
-): Promise<SessionPayload | null> {
+  secret: string
+): Promise<T | null> {
   if (!token || typeof token !== 'string') {
     return null;
   }
@@ -91,7 +91,6 @@ export async function verifySessionToken(
   }
 
   try {
-    const secret = getSessionSecret();
     const key = await importHmacKey(secret);
     const sigBytes = fromBase64Url(sigB64);
     const sigCopy = new Uint8Array(sigBytes.length);
@@ -108,7 +107,55 @@ export async function verifySessionToken(
     }
 
     const decoded = textDecoder.decode(fromBase64Url(payloadB64));
-    const parsed = JSON.parse(decoded) as Partial<SessionPayload>;
+    return JSON.parse(decoded) as T;
+  } catch {
+    return null;
+  }
+}
+
+export async function signSessionToken(
+  identity: string | SignSessionIdentity,
+  nowSeconds: number = Math.floor(Date.now() / 1000),
+  timeoutSeconds: number = INACTIVITY_TIMEOUT_SECONDS
+): Promise<{ token: string; expiresAt: number }> {
+  const secret = getSessionSecret();
+  const normalized: SignSessionIdentity =
+    typeof identity === 'string'
+      ? { sub: identity, role: 'owner', mcp: false }
+      : identity;
+
+  const payload: SessionPayload = {
+    sub: normalized.sub,
+    role: normalized.role,
+    ...(normalized.uid ? { uid: normalized.uid } : {}),
+    ...(typeof normalized.sv === 'number' ? { sv: normalized.sv } : {}),
+    ...(normalized.mcp ? { mcp: true } : {}),
+    iat: nowSeconds,
+    lastActivity: nowSeconds,
+    exp: nowSeconds + timeoutSeconds,
+  };
+
+  const token = await signHmacJson(payload, secret);
+  return {
+    token,
+    expiresAt: payload.exp,
+  };
+}
+
+export async function verifySessionToken(
+  token: string | undefined | null,
+  nowSeconds: number = Math.floor(Date.now() / 1000)
+): Promise<SessionPayload | null> {
+  if (!token || typeof token !== 'string') {
+    return null;
+  }
+
+  try {
+    const secret = getSessionSecret();
+    const parsed = await verifyHmacJson<Partial<SessionPayload>>(token, secret);
+    if (!parsed) {
+      return null;
+    }
 
     if (
       typeof parsed.sub !== 'string' ||
@@ -130,8 +177,24 @@ export async function verifySessionToken(
       return null;
     }
 
+    const role: UserRole =
+      parsed.role === 'floor_manager' ? 'floor_manager' : 'owner';
+
+    if (role === 'floor_manager') {
+      if (typeof parsed.uid !== 'string' || !parsed.uid) {
+        return null;
+      }
+      if (typeof parsed.sv !== 'number' || parsed.sv < 1) {
+        return null;
+      }
+    }
+
     return {
       sub: parsed.sub,
+      role,
+      ...(parsed.uid ? { uid: parsed.uid } : {}),
+      ...(typeof parsed.sv === 'number' ? { sv: parsed.sv } : {}),
+      mcp: Boolean(parsed.mcp),
       iat: parsed.iat,
       lastActivity,
       exp: parsed.exp,

@@ -310,6 +310,31 @@ export function formatISTTimestamp(isoStr: string | null | undefined): string {
 }
 
 /**
+ * Formats an ISO timestamp as "DD/MM/YYYY" in Asia/Kolkata (IST), e.g. "26/12/2026".
+ */
+export function formatISTSlashDate(isoStr: string | null | undefined): string {
+  if (!isoStr) return '—';
+  const date = new Date(isoStr);
+  if (Number.isNaN(date.getTime())) {
+    return isValidDateString(isoStr)
+      ? isoStr.split('-').reverse().join('/')
+      : '—';
+  }
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: IST_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+
+  const day = parts.find((p) => p.type === 'day')?.value;
+  const month = parts.find((p) => p.type === 'month')?.value;
+  const year = parts.find((p) => p.type === 'year')?.value;
+  if (!day || !month || !year) return '—';
+  return `${day}/${month}/${year}`;
+}
+
+/**
  * Formats INR currency cleanly using Indian digit grouping.
  */
 export function formatINR(amount: number): string {

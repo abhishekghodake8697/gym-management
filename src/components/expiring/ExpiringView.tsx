@@ -24,6 +24,7 @@ interface ExpiringViewProps {
   todayIST: string;
   gymName: string;
   initialTab?: ExpiringTab;
+  canExportExcel?: boolean;
 }
 
 export function ExpiringView({
@@ -31,6 +32,7 @@ export function ExpiringView({
   todayIST,
   gymName,
   initialTab = '60',
+  canExportExcel = true,
 }: ExpiringViewProps) {
   const { showToast } = useToast();
   const [clients, setClients] = useState<ClientWithStatus[]>(initialClients);
@@ -195,15 +197,17 @@ export function ExpiringView({
           </p>
         </div>
 
-        <button
-          type="button"
-          disabled={exporting || filteredList.length === 0}
-          onClick={handleExportExcel}
-          className="btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm"
-        >
-          <Download className="h-4 w-4" />
-          {exporting ? 'Exporting...' : 'Export to Excel'}
-        </button>
+        {canExportExcel ? (
+          <button
+            type="button"
+            disabled={exporting || filteredList.length === 0}
+            onClick={handleExportExcel}
+            className="btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm"
+          >
+            <Download className="h-4 w-4" />
+            {exporting ? 'Exporting...' : 'Export to Excel'}
+          </button>
+        ) : null}
       </div>
 
       {/* Filter pills */}

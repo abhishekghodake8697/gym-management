@@ -20,7 +20,7 @@ export default async function ExpiringSoonPage({
 }: {
   searchParams: Promise<{ tab?: string }>;
 }) {
-  await requirePageSession();
+  const auth = await requirePageSession();
   const params = await searchParams;
   const rawTab = params.tab ?? '60';
   const initialTab: ExpiringTab = VALID_TABS.has(rawTab as ExpiringTab)
@@ -61,6 +61,7 @@ export default async function ExpiringSoonPage({
       todayIST={todayIST}
       gymName={gymName}
       initialTab={initialTab}
+      canExportExcel={auth.permissions.canExportExcel}
     />
   );
 }

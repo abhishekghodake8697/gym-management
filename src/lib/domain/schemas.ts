@@ -234,6 +234,151 @@ export const broadcastTestSchema = z
     }
   });
 
+export const sysAdminLoginSchema = z.object({
+  key: z.string().min(1, 'Enter your super-admin key.'),
+});
+
+export const floorManagerUsernameSchema = z
+  .string()
+  .trim()
+  .transform((val) => val.replace(/^@+/, '').toLowerCase())
+  .refine(
+    (val) => val.length >= 3 && val.length <= 32,
+    'Username must be between 3 and 32 characters.'
+  )
+  .refine(
+    (val) => /^[a-z0-9][a-z0-9._-]{1,30}[a-z0-9]$/.test(val),
+    'Username may only contain letters, numbers, dots, underscores, or hyphens, and must start and end with a letter or number.'
+  );
+
+export const createFloorManagerSchema = z
+  .object({
+    fullName: z
+      .string()
+      .trim()
+      .min(2, 'Full name must be at least 2 characters.')
+      .max(100, 'Full name cannot exceed 100 characters.'),
+    phone: z
+      .string()
+      .trim()
+      .refine(
+        (val) => normalizeIndianPhone(val) !== null,
+        'Enter a valid 10-digit Indian phone number (+91).'
+      ),
+    username: floorManagerUsernameSchema,
+    temporaryPassword: z
+      .string()
+      .min(8, 'Temporary password must be at least 8 characters.')
+      .max(100, 'Password cannot exceed 100 characters.'),
+    confirmPassword: z
+      .string()
+      .min(1, 'Confirm the temporary password.'),
+  })
+  .superRefine((data, ctx) => {
+    if (data.temporaryPassword !== data.confirmPassword) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['confirmPassword'],
+        message: 'Passwords do not match.',
+      });
+    }
+  });
+
+export const updateFloorManagerSchema = z
+  .object({
+    fullName: z
+      .string()
+      .trim()
+      .min(2, 'Full name must be at least 2 characters.')
+      .max(100, 'Full name cannot exceed 100 characters.')
+      .optional(),
+    phone: z
+      .string()
+      .trim()
+      .refine(
+        (val) => normalizeIndianPhone(val) !== null,
+        'Enter a valid 10-digit Indian phone number (+91).'
+      )
+      .optional(),
+    username: floorManagerUsernameSchema.optional(),
+    status: z.enum(['active', 'disabled']).optional(),
+    resetPassword: z
+      .string()
+      .max(100, 'Password cannot exceed 100 characters.')
+      .optional(),
+    confirmResetPassword: z
+      .string()
+      .max(100, 'Password cannot exceed 100 characters.')
+      .optional(),
+  })
+  .superRefine((data, ctx) => {
+    const hasReset = Boolean(data.resetPassword && data.resetPassword.length > 0);
+    if (hasReset) {
+      if ((data.resetPassword?.length ?? 0) < 8) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['resetPassword'],
+          message: 'New temporary password must be at least 8 characters.',
+        });
+      }
+      if (data.resetPassword !== (data.confirmResetPassword ?? '')) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['confirmResetPassword'],
+          message: 'Passwords do not match.',
+        });
+      }
+    } else if (data.confirmResetPassword && data.confirmResetPassword.length > 0) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['resetPassword'],
+        message: 'Enter a new temporary password.',
+      });
+    }
+
+    const hasAnyChange =
+      data.fullName !== undefined ||
+      data.phone !== undefined ||
+      data.username !== undefined ||
+      data.status !== undefined ||
+      hasReset;
+
+    if (!hasAnyChange) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Provide at least one field to update.',
+      });
+    }
+  });
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z
+      .string()
+      .min(1, 'Enter your current temporary password.'),
+    newPassword: z
+      .string()
+      .min(8, 'New password must be at least 8 characters.')
+      .max(100, 'Password cannot exceed 100 characters.'),
+    confirmPassword: z.string().min(1, 'Confirm your new password.'),
+  })
+  .superRefine((data, ctx) => {
+    if (data.newPassword !== data.confirmPassword) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['confirmPassword'],
+        message: 'New passwords do not match.',
+      });
+    }
+    if (data.currentPassword && data.newPassword === data.currentPassword) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['newPassword'],
+        message: 'New password must differ from your temporary password.',
+      });
+    }
+  });
+
 export function extractZodFieldErrors(
   issues: readonly { path: PropertyKey[]; message: string }[]
 ): Record<string, string> {

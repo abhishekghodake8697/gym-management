@@ -139,3 +139,57 @@ export interface DashboardSummary {
   recentRegistrations: ClientWithStatus[];
   todayIST: string;
 }
+
+export type UserRole = 'owner' | 'floor_manager';
+
+export interface UserPermissions {
+  canDeleteClients: boolean;
+  canExportExcel: boolean;
+  canBroadcast: boolean;
+  canManageLogins: boolean;
+}
+
+export type FloorManagerStatus = 'active' | 'disabled';
+
+export interface FloorManagerRecord {
+  id: string;
+  fullName: string;
+  phone: string; // Normalized +91XXXXXXXXXX
+  username: string; // Unique lowercase username without @
+  passwordHash: string;
+  status: FloorManagerStatus;
+  mustChangePassword: boolean;
+  sessionVersion: number;
+  createdAt: string;
+  updatedAt: string;
+  passwordChangedAt: string | null;
+}
+
+export type FloorManagerPublic = Omit<FloorManagerRecord, 'passwordHash'>;
+
+export type AdminAuditAction =
+  | 'added'
+  | 'edited'
+  | 'enabled'
+  | 'disabled'
+  | 'password_reset'
+  | 'deleted';
+
+export interface AdminAuditEntry {
+  id: string;
+  action: AdminAuditAction;
+  targetManagerId: string;
+  targetName: string;
+  targetUsername: string;
+  details: string;
+  performedBy: 'super_admin';
+  timestamp: string;
+}
+
+export interface FloorManagerDataStore {
+  version: number;
+  nextSequence: number;
+  updatedAt: string;
+  managers: FloorManagerRecord[];
+  auditLogs: AdminAuditEntry[];
+}

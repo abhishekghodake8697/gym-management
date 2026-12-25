@@ -120,3 +120,90 @@ export function resetLoginRateLimit(ip: string, username: string): void {
     buckets.delete(key);
   }
 }
+
+function getSysAdminKeys(ip: string): string[] {
+  const cleanIp = ip || 'unknown';
+  return [`sysadmin:ip:${cleanIp}`];
+}
+
+export function checkSysAdminRateLimit(
+  ip: string,
+  now: number = Date.now()
+): { allowed: boolean; retryAfterSeconds: number } {
+  pruneExpiredBuckets(now);
+
+  for (const key of getSysAdminKeys(ip)) {
+    const entry = buckets.get(key);
+    if (!entry) continue;
+
+    if (entry.lockedUntil && entry.lockedUntil > now) {
+      const retryAfterSeconds = Math.max(
+        1,
+        Math.ceil((entry.lockedUntil - now) / 1000)
+      );
+      return { allowed: false, retryAfterSeconds };
+    }
+
+    if (now - entry.firstAttemptAt > WINDOW_MS) {
+      buckets.delete(key);
+    }
+  }
+
+  return { allowed: true, retryAfterSeconds: 0 };
+}
+
+export function recordFailedSysAdminLogin(
+  ip: string,
+  now: number = Date.now()
+): { locked: boolean; retryAfterSeconds: number; remainingAttempts: number } {
+  let maxLockSeconds = 0;
+  let minRemaining = MAX_FAILED_ATTEMPTS;
+
+  for (const key of getSysAdminKeys(ip)) {
+    const existing = buckets.get(key);
+    if (!existing || now - existing.firstAttemptAt > WINDOW_MS) {
+      buckets.set(key, {
+        count: 1,
+        firstAttemptAt: now,
+        lockedUntil: null,
+      });
+      minRemaining = Math.min(minRemaining, MAX_FAILED_ATTEMPTS - 1);
+      continue;
+    }
+
+    const nextCount = existing.count + 1;
+    const shouldLock = nextCount >= MAX_FAILED_ATTEMPTS;
+    const lockedUntil = shouldLock ? now + LOCKOUT_MS : existing.lockedUntil;
+
+    buckets.set(key, {
+      count: nextCount,
+      firstAttemptAt: existing.firstAttemptAt,
+      lockedUntil,
+    });
+
+    if (lockedUntil && lockedUntil > now) {
+      maxLockSeconds = Math.max(
+        maxLockSeconds,
+        Math.ceil((lockedUntil - now) / 1000)
+      );
+      minRemaining = 0;
+    } else {
+      minRemaining = Math.min(
+        minRemaining,
+        Math.max(0, MAX_FAILED_ATTEMPTS - nextCount)
+      );
+    }
+  }
+
+  return {
+    locked: maxLockSeconds > 0,
+    retryAfterSeconds: maxLockSeconds,
+    remainingAttempts: minRemaining,
+  };
+}
+
+export function resetSysAdminRateLimit(ip: string): void {
+  for (const key of getSysAdminKeys(ip)) {
+    buckets.delete(key);
+  }
+}

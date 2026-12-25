@@ -4,16 +4,20 @@ import { requireApiSession } from '@/lib/auth/server-guard';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const auth = await requireApiSession();
-  if (auth.errorResponse) {
-    return auth.errorResponse;
+  const result = await requireApiSession({ allowDuringPasswordChange: true });
+  if (result.errorResponse) {
+    return result.errorResponse;
   }
 
   return NextResponse.json(
     {
       authenticated: true,
-      username: auth.session.sub,
-      expiresAt: auth.session.exp,
+      username: result.session.sub,
+      role: result.auth.role,
+      displayName: result.auth.displayName,
+      mustChangePassword: result.auth.mustChangePassword,
+      permissions: result.auth.permissions,
+      expiresAt: result.session.exp,
     },
     { headers: { 'Cache-Control': 'no-store' } }
   );

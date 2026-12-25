@@ -78,6 +78,18 @@ export function TabSessionGate({ children }: { children: React.ReactNode }) {
         });
         if (res.status === 401 && !cancelled) {
           await forceLogoutAndRedirect(true);
+          return;
+        }
+        if (res.ok && !cancelled) {
+          const data = (await res.json().catch(() => ({}))) as {
+            mustChangePassword?: boolean;
+          };
+          if (
+            data.mustChangePassword &&
+            window.location.pathname !== '/change-password'
+          ) {
+            window.location.replace('/change-password');
+          }
         }
       } catch {
         // Transient offline check does not immediately wipe local tab

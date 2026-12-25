@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { AuthConfigError } from '@/lib/auth/config';
-import { verifyManagerCredentials } from '@/lib/auth/password';
+import { authenticateGymUser } from '@/lib/auth/password';
 import {
   checkLoginRateLimit,
   getClientIp,
@@ -27,7 +27,11 @@ export async function POST(request: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message || 'Enter your username and password.' },
+        {
+          error:
+            parsed.error.issues[0]?.message ||
+            'Enter your username and password.',
+        },
         { status: 400 }
       );
     }
@@ -49,8 +53,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const valid = await verifyManagerCredentials(username, password);
-    if (!valid) {
+    const outcome = await authenticateGymUser(username, password);
+
+    if (outcome.status === 'disabled') {
+      await sleep(200);
+      return NextResponse.json(
+        {
+          error:
+            'This floor manager account is disabled. Contact the administrator.',
+        },
+        { status: 403 }
+      );
+    }
+
+    if (outcome.status === 'invalid') {
       const status = recordFailedLogin(ip, username);
       await sleep(250);
 
@@ -76,15 +92,39 @@ export async function POST(request: NextRequest) {
     }
 
     resetLoginRateLimit(ip, username);
-    const { token } = await signSessionToken(username);
+
+    const signed =
+      outcome.role === 'owner'
+        ? await signSessionToken({
+            sub: outcome.username,
+            role: 'owner',
+            mcp: false,
+          })
+        : await signSessionToken({
+            sub: outcome.manager.username,
+            role: 'floor_manager',
+            uid: outcome.manager.id,
+            sv: outcome.manager.sessionVersion,
+            mcp: outcome.manager.mustChangePassword,
+          });
+
+    const mustChangePassword =
+      outcome.role === 'floor_manager'
+        ? outcome.manager.mustChangePassword
+        : false;
+
+    const loggedUsername =
+      outcome.role === 'owner' ? outcome.username : outcome.manager.username;
 
     const response = NextResponse.json({
       ok: true,
-      username,
+      username: loggedUsername,
+      role: outcome.role,
+      mustChangePassword,
     });
 
     const cookieAttrs = createSessionCookieAttributes(request, false);
-    response.cookies.set(cookieAttrs.name, token, cookieAttrs);
+    response.cookies.set(cookieAttrs.name, signed.token, cookieAttrs);
     response.headers.set('Cache-Control', 'no-store');
 
     return response;

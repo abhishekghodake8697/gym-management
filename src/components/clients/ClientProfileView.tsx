@@ -25,13 +25,14 @@ import {
 import { hasMeaningfulFieldValue } from '@/lib/domain/display';
 import { formatPhoneDisplay } from '@/lib/domain/phone';
 import { buildWhatsAppReminderUrl } from '@/lib/domain/reminders';
-import type { ClientWithStatus } from '@/lib/domain/types';
+import type { ClientWithStatus, UserPermissions } from '@/lib/domain/types';
 
 interface ClientProfileViewProps {
   initialClient: ClientWithStatus;
   todayIST: string;
   gymName: string;
   initialEdit?: boolean;
+  permissions?: UserPermissions;
 }
 
 export function ClientProfileView({
@@ -39,6 +40,12 @@ export function ClientProfileView({
   todayIST,
   gymName,
   initialEdit = false,
+  permissions = {
+    canDeleteClients: true,
+    canExportExcel: true,
+    canBroadcast: true,
+    canManageLogins: false,
+  },
 }: ClientProfileViewProps) {
   const router = useRouter();
   const { showToast } = useToast();
@@ -277,21 +284,25 @@ export function ClientProfileView({
               {sendingEmail ? 'Sending...' : 'Email reminder'}
             </button>
 
-            <ExportExcelButton
-              label="Export Excel"
-              clientId={client.id}
-              className="px-3.5 py-2 text-xs"
-              successSubtitle={`Exported ${client.fullName}'s profile & history.`}
-            />
+            {permissions.canExportExcel ? (
+              <ExportExcelButton
+                label="Export Excel"
+                clientId={client.id}
+                className="px-3.5 py-2 text-xs"
+                successSubtitle={`Exported ${client.fullName}'s profile & history.`}
+              />
+            ) : null}
 
-            <button
-              type="button"
-              onClick={() => setDeleteDialogOpen(true)}
-              className="btn-danger-glass inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              Delete
-            </button>
+            {permissions.canDeleteClients ? (
+              <button
+                type="button"
+                onClick={() => setDeleteDialogOpen(true)}
+                className="btn-danger-glass inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Delete
+              </button>
+            ) : null}
           </div>
         </div>
       </div>
@@ -494,15 +505,17 @@ export function ClientProfileView({
         </section>
       </div>
 
-      <ConfirmDialog
-        open={deleteDialogOpen}
-        title={`Remove ${client.fullName} from the client list?`}
-        description="This also removes their membership and payment history."
-        confirmLabel="Remove"
-        loading={deleting}
-        onConfirm={handleConfirmDelete}
-        onCancel={() => setDeleteDialogOpen(false)}
-      />
+      {permissions.canDeleteClients ? (
+        <ConfirmDialog
+          open={deleteDialogOpen}
+          title={`Remove ${client.fullName} from the client list?`}
+          description="This also removes their membership and payment history."
+          confirmLabel="Remove"
+          loading={deleting}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setDeleteDialogOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }

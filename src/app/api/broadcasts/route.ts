@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireApiSession } from '@/lib/auth/server-guard';
+import { requireOwnerApiSession } from '@/lib/auth/server-guard';
 import { getTodayIST } from '@/lib/dates/ist';
 import { partitionBroadcastAudience } from '@/lib/domain/broadcast';
 import { buildAndSendBroadcast } from '@/lib/domain/broadcast-service';
@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic';
 const MAX_STORED_BROADCASTS = 50;
 
 export async function GET() {
-  const auth = await requireApiSession();
+  const auth = await requireOwnerApiSession();
   if (auth.errorResponse) {
     return auth.errorResponse;
   }
@@ -51,7 +51,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireApiSession();
+  const auth = await requireOwnerApiSession();
   if (auth.errorResponse) {
     return auth.errorResponse;
   }

@@ -12,7 +12,7 @@ export default async function ProtectedLayout({
 }: {
   children: React.ReactNode;
 }) {
-  await requirePageSession();
+  const auth = await requirePageSession();
   const gymName = getGymName();
 
   return (
@@ -24,7 +24,7 @@ export default async function ProtectedLayout({
           gap: 'clamp(12px, 2vh, 20px)',
         }}
       >
-        <Navbar gymName={gymName} />
+        <Navbar gymName={gymName} permissions={auth.permissions} />
         <ScrollResetContainer>
           <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
             {children}

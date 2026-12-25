@@ -19,7 +19,7 @@ export default async function ClientDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ edit?: string }>;
 }) {
-  await requirePageSession();
+  const auth = await requirePageSession();
   const { id } = await params;
   const query = await searchParams;
   const initialEdit = query.edit === '1' || query.edit === 'true';
@@ -79,6 +79,7 @@ export default async function ClientDetailPage({
       todayIST={todayIST}
       gymName={gymName}
       initialEdit={initialEdit}
+      permissions={auth.permissions}
     />
   );
 }

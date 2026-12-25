@@ -5,9 +5,11 @@ import readline from 'node:readline';
 function printEnvSnippet(password) {
   const hash = bcrypt.hashSync(password, 12);
   const secret = crypto.randomBytes(32).toString('hex');
+  const sysAdminKey = crypto.randomBytes(32).toString('hex');
   console.log('\nGenerated credentials for .env.local:\n');
   console.log(`MANAGER_PASSWORD_HASH='${hash}'`);
-  console.log(`AUTH_SESSION_SECRET=${secret}\n`);
+  console.log(`AUTH_SESSION_SECRET=${secret}`);
+  console.log(`SYS_ADMIN_KEY=${sysAdminKey}\n`);
   console.log(
     'Note: Keep single quotes around MANAGER_PASSWORD_HASH in .env.local so $ characters are not expanded.'
   );

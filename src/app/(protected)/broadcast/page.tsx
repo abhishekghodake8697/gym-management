@@ -1,6 +1,6 @@
 import { BroadcastView } from '@/components/broadcast/BroadcastView';
 import { GlassErrorState } from '@/components/ui/GlassStates';
-import { requirePageSession } from '@/lib/auth/server-guard';
+import { requireOwnerPageSession } from '@/lib/auth/server-guard';
 import { getTodayIST } from '@/lib/dates/ist';
 import { partitionBroadcastAudience } from '@/lib/domain/broadcast';
 import { getGymName } from '@/lib/domain/reminders';
@@ -12,7 +12,7 @@ import { readClientStore } from '@/lib/storage/github-repo';
 export const dynamic = 'force-dynamic';
 
 export default async function BroadcastPage() {
-  await requirePageSession();
+  await requireOwnerPageSession();
   const todayIST = getTodayIST();
   const gymName = getGymName();
   const defaultTestEmail = getConfiguredTestEmail();

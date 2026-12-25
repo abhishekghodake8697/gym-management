@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { requireApiSession } from '@/lib/auth/server-guard';
+import { requireOwnerApiSession } from '@/lib/auth/server-guard';
 import { resolveWhatsAppBroadcastRecipient } from '@/lib/domain/broadcast-service';
 import { logServerError } from '@/lib/server/error-log';
 import { mutateClientStore } from '@/lib/storage/github-repo';
@@ -15,7 +15,7 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireApiSession();
+  const auth = await requireOwnerApiSession();
   if (auth.errorResponse) {
     return auth.errorResponse;
   }

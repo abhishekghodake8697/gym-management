@@ -8,7 +8,7 @@ import { getTodayIST } from '@/lib/dates/ist';
 export const dynamic = 'force-dynamic';
 
 export default async function NewClientPage() {
-  await requirePageSession();
+  const auth = await requirePageSession();
   const todayIST = getTodayIST();
 
   return (
@@ -27,11 +27,13 @@ export default async function NewClientPage() {
           </h1>
         </div>
 
-        <ExportExcelButton
-          label="Export Excel"
-          filter="all"
-          className="self-start px-3.5 py-2 text-xs sm:self-auto"
-        />
+        {auth.permissions.canExportExcel ? (
+          <ExportExcelButton
+            label="Export Excel"
+            filter="all"
+            className="self-start px-3.5 py-2 text-xs sm:self-auto"
+          />
+        ) : null}
       </div>
 
       <ClientForm mode="create" initialTodayIST={todayIST} />
