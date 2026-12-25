@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "nextSequence": 3,
-  "updatedAt": "2026-12-26T01:54:12+05:30",
+  "nextSequence": 11,
+  "updatedAt": "2026-12-26T02:58:30+05:30",
   "clients": [
     {
       "id": "GM-002",
@@ -52,6 +52,456 @@
       "lastReminderChannel": null,
       "createdAt": "2026-12-26T01:35:02+05:30",
       "updatedAt": "2026-12-26T01:35:02+05:30"
+    },
+    {
+      "id": "GM-001",
+      "fullName": "Priya Nair",
+      "phone": "+919820145110",
+      "email": "priya.nair@example.com",
+      "gender": "Female",
+      "dateOfBirth": "1995-04-12",
+      "address": "402 Sea Breeze Apartments, Bandra West, Mumbai",
+      "emergencyContact": "Suresh Nair (+91 98201 45111)",
+      "joinDate": "2026-09-29",
+      "plan": "Quarterly",
+      "startDate": "2026-09-29",
+      "endDate": "2026-12-28",
+      "fee": 4500,
+      "amountPaid": 4500,
+      "balanceDue": 0,
+      "paymentMode": "UPI",
+      "notes": "Morning batch 7 AM. Prefers strength training.",
+      "consentGiven": true,
+      "consentGivenAt": "2026-09-29T07:15:00+05:30",
+      "renewalHistory": [
+        {
+          "id": "ren_seed001",
+          "type": "Joined",
+          "date": "2026-09-29",
+          "plan": "Quarterly",
+          "startDate": "2026-09-29",
+          "endDate": "2026-12-28",
+          "fee": 4500,
+          "amountPaid": 4500,
+          "balanceDue": 0,
+          "paymentMode": "UPI",
+          "createdAt": "2026-09-29T07:15:00+05:30"
+        }
+      ],
+      "paymentHistory": [
+        {
+          "id": "pay_seed001",
+          "date": "2026-09-29",
+          "amount": 4500,
+          "paymentMode": "UPI",
+          "purpose": "Initial registration",
+          "createdAt": "2026-09-29T07:15:00+05:30"
+        }
+      ],
+      "lastRemindedOn": null,
+      "lastReminderChannel": null,
+      "createdAt": "2026-09-29T07:15:00+05:30",
+      "updatedAt": "2026-09-29T07:15:00+05:30"
+    },
+    {
+      "id": "GM-003",
+      "fullName": "Anita Desai",
+      "phone": "+919845077881",
+      "email": "anita.desai@example.com",
+      "gender": "Female",
+      "dateOfBirth": "1990-01-19",
+      "address": "B-204 Emerald Towers, Powai, Mumbai",
+      "emergencyContact": "Rohan Desai (+91 98450 77882)",
+      "joinDate": "2026-07-20",
+      "plan": "Half-yearly",
+      "startDate": "2026-07-20",
+      "endDate": "2027-01-19",
+      "fee": 8000,
+      "amountPaid": 7000,
+      "balanceDue": 1000,
+      "paymentMode": "Card",
+      "notes": "Remaining ₹1,000 due before renewal.",
+      "consentGiven": true,
+      "consentGivenAt": "2026-07-20T09:10:00+05:30",
+      "renewalHistory": [
+        {
+          "id": "ren_seed003",
+          "type": "Joined",
+          "date": "2026-07-20",
+          "plan": "Half-yearly",
+          "startDate": "2026-07-20",
+          "endDate": "2027-01-19",
+          "fee": 8000,
+          "amountPaid": 7000,
+          "balanceDue": 1000,
+          "paymentMode": "Card",
+          "createdAt": "2026-07-20T09:10:00+05:30"
+        }
+      ],
+      "paymentHistory": [
+        {
+          "id": "pay_seed003",
+          "date": "2026-07-20",
+          "amount": 7000,
+          "paymentMode": "Card",
+          "purpose": "Initial registration",
+          "createdAt": "2026-07-20T09:10:00+05:30"
+        }
+      ],
+      "lastRemindedOn": null,
+      "lastReminderChannel": null,
+      "createdAt": "2026-07-20T09:10:00+05:30",
+      "updatedAt": "2026-07-20T09:10:00+05:30"
+    },
+    {
+      "id": "GM-004",
+      "fullName": "Vikas More",
+      "phone": "+919765432104",
+      "email": "vikas.more@example.com",
+      "gender": "Male",
+      "dateOfBirth": "1997-11-03",
+      "address": "78 Shivaji Park, Dadar, Mumbai",
+      "emergencyContact": "Sunita More (+91 97654 32105)",
+      "joinDate": "2026-11-10",
+      "plan": "Quarterly",
+      "startDate": "2026-11-10",
+      "endDate": "2027-02-09",
+      "fee": 4500,
+      "amountPaid": 4500,
+      "balanceDue": 0,
+      "paymentMode": "UPI",
+      "notes": "Focus on lower back mobility.",
+      "consentGiven": true,
+      "consentGivenAt": "2026-11-10T06:45:00+05:30",
+      "renewalHistory": [
+        {
+          "id": "ren_seed004",
+          "type": "Joined",
+          "date": "2026-11-10",
+          "plan": "Quarterly",
+          "startDate": "2026-11-10",
+          "endDate": "2027-02-09",
+          "fee": 4500,
+          "amountPaid": 4500,
+          "balanceDue": 0,
+          "paymentMode": "UPI",
+          "createdAt": "2026-11-10T06:45:00+05:30"
+        }
+      ],
+      "paymentHistory": [
+        {
+          "id": "pay_seed004",
+          "date": "2026-11-10",
+          "amount": 4500,
+          "paymentMode": "UPI",
+          "purpose": "Initial registration",
+          "createdAt": "2026-11-10T06:45:00+05:30"
+        }
+      ],
+      "lastRemindedOn": null,
+      "lastReminderChannel": null,
+      "createdAt": "2026-11-10T06:45:00+05:30",
+      "updatedAt": "2026-11-10T06:45:00+05:30"
+    },
+    {
+      "id": "GM-005",
+      "fullName": "Farah Shaikh",
+      "phone": "+919920112235",
+      "email": "farah.shaikh@example.com",
+      "gender": "Female",
+      "dateOfBirth": "1994-06-15",
+      "address": "12 Hill Road, Bandra, Mumbai",
+      "emergencyContact": "Zaid Shaikh (+91 99201 12236)",
+      "joinDate": "2026-02-21",
+      "plan": "Yearly",
+      "startDate": "2026-02-21",
+      "endDate": "2027-02-20",
+      "fee": 14000,
+      "amountPaid": 14000,
+      "balanceDue": 0,
+      "paymentMode": "Bank Transfer",
+      "notes": "Personal training twice a week.",
+      "consentGiven": true,
+      "consentGivenAt": "2026-02-21T17:00:00+05:30",
+      "renewalHistory": [
+        {
+          "id": "ren_seed005",
+          "type": "Joined",
+          "date": "2026-02-21",
+          "plan": "Yearly",
+          "startDate": "2026-02-21",
+          "endDate": "2027-02-20",
+          "fee": 14000,
+          "amountPaid": 14000,
+          "balanceDue": 0,
+          "paymentMode": "Bank Transfer",
+          "createdAt": "2026-02-21T17:00:00+05:30"
+        }
+      ],
+      "paymentHistory": [
+        {
+          "id": "pay_seed005",
+          "date": "2026-02-21",
+          "amount": 14000,
+          "paymentMode": "Bank Transfer",
+          "purpose": "Initial registration",
+          "createdAt": "2026-02-21T17:00:00+05:30"
+        }
+      ],
+      "lastRemindedOn": null,
+      "lastReminderChannel": null,
+      "createdAt": "2026-02-21T17:00:00+05:30",
+      "updatedAt": "2026-02-21T17:00:00+05:30"
+    },
+    {
+      "id": "GM-006",
+      "fullName": "Sneha Patil",
+      "phone": "+919867009906",
+      "email": "sneha.patil@example.com",
+      "gender": "Female",
+      "dateOfBirth": "1996-09-09",
+      "address": "901 Lakeview Residency, Thane West",
+      "emergencyContact": "Amol Patil (+91 98670 09907)",
+      "joinDate": "2026-08-15",
+      "plan": "Yearly",
+      "startDate": "2026-08-15",
+      "endDate": "2027-08-14",
+      "fee": 14500,
+      "amountPaid": 14500,
+      "balanceDue": 0,
+      "paymentMode": "Card",
+      "notes": "Marathon conditioning program.",
+      "consentGiven": true,
+      "consentGivenAt": "2026-08-15T08:00:00+05:30",
+      "renewalHistory": [
+        {
+          "id": "ren_seed006",
+          "type": "Joined",
+          "date": "2026-08-15",
+          "plan": "Yearly",
+          "startDate": "2026-08-15",
+          "endDate": "2027-08-14",
+          "fee": 14500,
+          "amountPaid": 14500,
+          "balanceDue": 0,
+          "paymentMode": "Card",
+          "createdAt": "2026-08-15T08:00:00+05:30"
+        }
+      ],
+      "paymentHistory": [
+        {
+          "id": "pay_seed006",
+          "date": "2026-08-15",
+          "amount": 14500,
+          "paymentMode": "Card",
+          "purpose": "Initial registration",
+          "createdAt": "2026-08-15T08:00:00+05:30"
+        }
+      ],
+      "lastRemindedOn": null,
+      "lastReminderChannel": null,
+      "createdAt": "2026-08-15T08:00:00+05:30",
+      "updatedAt": "2026-08-15T08:00:00+05:30"
+    },
+    {
+      "id": "GM-007",
+      "fullName": "Arjun Malhotra",
+      "phone": "+919811223307",
+      "email": "arjun.m@example.com",
+      "gender": "Male",
+      "dateOfBirth": "1991-03-27",
+      "address": "33 Pali Hill, Bandra West, Mumbai",
+      "emergencyContact": "Kavita Malhotra (+91 98112 23308)",
+      "joinDate": "2026-12-20",
+      "plan": "Half-yearly",
+      "startDate": "2026-12-20",
+      "endDate": "2027-06-19",
+      "fee": 8500,
+      "amountPaid": 6000,
+      "balanceDue": 2500,
+      "paymentMode": "UPI",
+      "notes": "Balance ₹2,500 promised on 1st Jan.",
+      "consentGiven": true,
+      "consentGivenAt": "2026-12-20T18:45:00+05:30",
+      "renewalHistory": [
+        {
+          "id": "ren_seed007",
+          "type": "Joined",
+          "date": "2026-12-20",
+          "plan": "Half-yearly",
+          "startDate": "2026-12-20",
+          "endDate": "2027-06-19",
+          "fee": 8500,
+          "amountPaid": 6000,
+          "balanceDue": 2500,
+          "paymentMode": "UPI",
+          "createdAt": "2026-12-20T18:45:00+05:30"
+        }
+      ],
+      "paymentHistory": [
+        {
+          "id": "pay_seed007",
+          "date": "2026-12-20",
+          "amount": 6000,
+          "paymentMode": "UPI",
+          "purpose": "Initial registration",
+          "createdAt": "2026-12-20T18:45:00+05:30"
+        }
+      ],
+      "lastRemindedOn": null,
+      "lastReminderChannel": null,
+      "createdAt": "2026-12-20T18:45:00+05:30",
+      "updatedAt": "2026-12-20T18:45:00+05:30"
+    },
+    {
+      "id": "GM-008",
+      "fullName": "Neha Kulkarni",
+      "phone": "+919823456708",
+      "email": "neha.k@example.com",
+      "gender": "Female",
+      "dateOfBirth": "1999-12-02",
+      "address": "18 Gokhale Road, Pune",
+      "emergencyContact": "Prakash Kulkarni (+91 98234 56709)",
+      "joinDate": "2026-12-24",
+      "plan": "Custom",
+      "startDate": "2026-12-24",
+      "endDate": "2027-04-23",
+      "fee": 5500,
+      "amountPaid": 5500,
+      "balanceDue": 0,
+      "paymentMode": "Cash",
+      "notes": "4-month student special custom plan.",
+      "consentGiven": true,
+      "consentGivenAt": "2026-12-24T10:30:00+05:30",
+      "renewalHistory": [
+        {
+          "id": "ren_seed008",
+          "type": "Joined",
+          "date": "2026-12-24",
+          "plan": "Custom",
+          "startDate": "2026-12-24",
+          "endDate": "2027-04-23",
+          "fee": 5500,
+          "amountPaid": 5500,
+          "balanceDue": 0,
+          "paymentMode": "Cash",
+          "createdAt": "2026-12-24T10:30:00+05:30"
+        }
+      ],
+      "paymentHistory": [
+        {
+          "id": "pay_seed008",
+          "date": "2026-12-24",
+          "amount": 5500,
+          "paymentMode": "Cash",
+          "purpose": "Initial registration",
+          "createdAt": "2026-12-24T10:30:00+05:30"
+        }
+      ],
+      "lastRemindedOn": null,
+      "lastReminderChannel": null,
+      "createdAt": "2026-12-24T10:30:00+05:30",
+      "updatedAt": "2026-12-24T10:30:00+05:30"
+    },
+    {
+      "id": "GM-009",
+      "fullName": "Imran Khan",
+      "phone": "+919892112209",
+      "email": "imran.khan@example.com",
+      "gender": "Male",
+      "dateOfBirth": "1989-07-11",
+      "address": "56 Mohammed Ali Road, Mumbai",
+      "emergencyContact": "Ayesha Khan (+91 98921 12210)",
+      "joinDate": "2026-11-11",
+      "plan": "Monthly",
+      "startDate": "2026-11-11",
+      "endDate": "2026-12-10",
+      "fee": 1800,
+      "amountPaid": 1800,
+      "balanceDue": 0,
+      "paymentMode": "UPI",
+      "notes": "Travelling mid-month, follow up for restart.",
+      "consentGiven": true,
+      "consentGivenAt": "2026-11-11T19:15:00+05:30",
+      "renewalHistory": [
+        {
+          "id": "ren_seed009",
+          "type": "Joined",
+          "date": "2026-11-11",
+          "plan": "Monthly",
+          "startDate": "2026-11-11",
+          "endDate": "2026-12-10",
+          "fee": 1800,
+          "amountPaid": 1800,
+          "balanceDue": 0,
+          "paymentMode": "UPI",
+          "createdAt": "2026-11-11T19:15:00+05:30"
+        }
+      ],
+      "paymentHistory": [
+        {
+          "id": "pay_seed009",
+          "date": "2026-11-11",
+          "amount": 1800,
+          "paymentMode": "UPI",
+          "purpose": "Initial registration",
+          "createdAt": "2026-11-11T19:15:00+05:30"
+        }
+      ],
+      "lastRemindedOn": "2026-12-18T16:10:00+05:30",
+      "lastReminderChannel": "Email",
+      "createdAt": "2026-11-11T19:15:00+05:30",
+      "updatedAt": "2026-12-18T16:10:00+05:30"
+    },
+    {
+      "id": "GM-010",
+      "fullName": "Karan Verma",
+      "phone": "+919833004410",
+      "email": "",
+      "gender": "Male",
+      "dateOfBirth": "1993-05-05",
+      "address": "22 Juhu Tara Road, Mumbai",
+      "emergencyContact": "Devika Verma (+91 98330 04411)",
+      "joinDate": "2026-09-18",
+      "plan": "Quarterly",
+      "startDate": "2026-09-18",
+      "endDate": "2026-12-17",
+      "fee": 4500,
+      "amountPaid": 4000,
+      "balanceDue": 500,
+      "paymentMode": "Cash",
+      "notes": "No email on paper form; prefers WhatsApp.",
+      "consentGiven": true,
+      "consentGivenAt": "2026-09-18T07:50:00+05:30",
+      "renewalHistory": [
+        {
+          "id": "ren_seed010",
+          "type": "Joined",
+          "date": "2026-09-18",
+          "plan": "Quarterly",
+          "startDate": "2026-09-18",
+          "endDate": "2026-12-17",
+          "fee": 4500,
+          "amountPaid": 4000,
+          "balanceDue": 500,
+          "paymentMode": "Cash",
+          "createdAt": "2026-09-18T07:50:00+05:30"
+        }
+      ],
+      "paymentHistory": [
+        {
+          "id": "pay_seed010",
+          "date": "2026-09-18",
+          "amount": 4000,
+          "paymentMode": "Cash",
+          "purpose": "Initial registration",
+          "createdAt": "2026-09-18T07:50:00+05:30"
+        }
+      ],
+      "lastRemindedOn": null,
+      "lastReminderChannel": null,
+      "createdAt": "2026-09-18T07:50:00+05:30",
+      "updatedAt": "2026-09-18T07:50:00+05:30"
     }
   ],
   "broadcasts": [
