@@ -9,6 +9,9 @@
 :root {
   --page-gap: clamp(12px, 2.5vh, 24px);
   --bg-base: #070a14;
+  --bg-glow-1: rgba(78, 52, 165, 0.40);
+  --bg-glow-2: rgba(16, 132, 124, 0.32);
+  --bg-glow-3: rgba(21, 29, 54, 0.48);
   --glass-bg: rgba(255, 255, 255, 0.045);
   --glass-bg-strong: rgba(255, 255, 255, 0.075);
   --glass-border: rgba(255, 255, 255, 0.11);
@@ -20,6 +23,30 @@
   --text-primary: #f4f7fb;
   --text-secondary: #a1afc4;
   --text-muted: #70809b;
+}
+
+html[data-bg-gradient="crimson"] {
+  --bg-glow-1: rgba(190, 24, 65, 0.38);
+  --bg-glow-2: rgba(154, 52, 18, 0.30);
+  --bg-glow-3: rgba(42, 16, 26, 0.50);
+}
+
+html[data-bg-gradient="cobalt"] {
+  --bg-glow-1: rgba(37, 99, 235, 0.38);
+  --bg-glow-2: rgba(6, 148, 162, 0.32);
+  --bg-glow-3: rgba(15, 31, 61, 0.50);
+}
+
+html[data-bg-gradient="pastel"] {
+  --bg-glow-1: rgba(244, 166, 200, 0.28);
+  --bg-glow-2: rgba(153, 214, 240, 0.26);
+  --bg-glow-3: rgba(46, 36, 68, 0.44);
+}
+
+html[data-bg-gradient="emerald"] {
+  --bg-glow-1: rgba(16, 163, 127, 0.34);
+  --bg-glow-2: rgba(180, 118, 28, 0.28);
+  --bg-glow-3: rgba(17, 37, 34, 0.48);
 }
 
 html,
@@ -45,9 +72,9 @@ textarea {
 
 body {
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(78, 52, 165, 0.40) 0%, transparent 45%),
-    radial-gradient(circle at 88% 88%, rgba(16, 132, 124, 0.32) 0%, transparent 46%),
-    radial-gradient(circle at 52% 45%, rgba(21, 29, 54, 0.48) 0%, transparent 72%);
+    radial-gradient(circle at 12% 10%, var(--bg-glow-1) 0%, transparent 45%),
+    radial-gradient(circle at 88% 88%, var(--bg-glow-2) 0%, transparent 46%),
+    radial-gradient(circle at 52% 45%, var(--bg-glow-3) 0%, transparent 72%);
   background-attachment: fixed;
   background-repeat: no-repeat;
 }

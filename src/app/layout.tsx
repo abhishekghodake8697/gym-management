@@ -23,13 +23,22 @@ export const metadata: Metadata = {
   description: 'Gym client management for Tungsten Fitness.',
 };
 
+const GRADIENT_INIT_SCRIPT = `(function(){try{var v=localStorage.getItem('tungsten_bg_gradient');if(v==='crimson'||v==='cobalt'||v==='pastel'||v==='emerald'){document.documentElement.dataset.bgGradient=v;}}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`dark ${inter.variable}`}>
+    <html
+      lang="en"
+      className={`dark ${inter.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: GRADIENT_INIT_SCRIPT }} />
+      </head>
       <body
         className={`${inter.className} text-slate-100 antialiased selection:bg-teal-300/30 selection:text-teal-100`}
       >

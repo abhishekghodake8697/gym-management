@@ -10,7 +10,7 @@ export interface DropdownOption<T extends string = string> {
   description?: string;
 }
 
-interface MenuCoords {
+export interface MenuCoords {
   top: number;
   left: number;
   width: number;
@@ -18,7 +18,7 @@ interface MenuCoords {
   alignRight?: boolean;
 }
 
-function isTriggerClippedInScrollHost(triggerEl: HTMLElement): boolean {
+export function isTriggerClippedInScrollHost(triggerEl: HTMLElement): boolean {
   const scrollHost = triggerEl.closest('[data-scroll-container="protected"]');
   if (!scrollHost) return false;
   const triggerRect = triggerEl.getBoundingClientRect();
@@ -26,7 +26,7 @@ function isTriggerClippedInScrollHost(triggerEl: HTMLElement): boolean {
   return triggerRect.bottom <= hostRect.top || triggerRect.top >= hostRect.bottom;
 }
 
-function computeMenuCoords(
+export function computeMenuCoords(
   triggerEl: HTMLElement,
   estimatedHeight: number,
   minWidth: number,

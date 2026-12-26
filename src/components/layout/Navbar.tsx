@@ -4,6 +4,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Download, Menu, Plus, X } from 'lucide-react';
+import {
+  GradientPicker,
+  MobileGradientSwatches,
+} from '@/components/layout/GradientPicker';
 import { useToast } from '@/components/layout/ToastProvider';
 import {
   type ActionMenuItem,
@@ -179,6 +183,8 @@ export function Navbar({
             Add client
           </Link>
 
+          <GradientPicker />
+
           <button
             type="button"
             disabled={loggingOut}
@@ -255,6 +261,7 @@ export function Navbar({
             <Plus className="h-4 w-4" />
             Add client
           </Link>
+          <MobileGradientSwatches />
           <button
             type="button"
             disabled={loggingOut}
