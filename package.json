@@ -12,6 +12,7 @@
     "hash-password": "node scripts/hash-password.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.0",
     "@octokit/rest": "^22.0.1",
     "bcryptjs": "^3.0.3",
     "exceljs": "^4.4.0",
